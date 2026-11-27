@@ -284,6 +284,7 @@ if(ds.length<3)return fb;
 var best=ds.sort(function(a,b){return a-b}).slice(0,Math.min(4,ds.length));
 return Math.max(0,Math.round(best.reduce(function(a,b){return a+b},0)/best.length*0.93))}
 
+function hcpFmt(x){x=Math.round((+x||0)*10)/10;return String(x).replace('.',',')}
 function hcpOf(p){return p.auto?autoHcp(p.id,p.hcp):p.hcp}
 function player(id){return D.players.find(function(p){return p.id===id})}
 
@@ -570,17 +571,17 @@ function viewPlayers(){
 var h=head('Spillere',D.players.length+' i klubben')+
 '<div class="card"><div class="addrow">'+
 '<input class="in grow" id="p-name" placeholder="Navn">'+
-'<input class="in narrow" id="p-hcp" inputmode="numeric" value="30">'+
+'<input class="in narrow" id="p-hcp" inputmode="decimal" value="30">'+
 '<button class="cta tight" data-act="addp">Legg til</button></div></div>';
 h+=D.players.map(function(p){
 var live=hcpOf(p);
 var n=D.rounds.filter(function(r){return r.playerId===p.id&&played(r.scores)===18}).length;
 return '<div class="card prow"><div><div class="name">'+esc(p.name)+'</div>'+
-'<div class="sub">'+n+' runder · handicap '+live+(p.auto?' (beregnet)':' (fast)')+'</div></div>'+
+'<div class="sub">'+n+' runder · handicap '+hcpFmt(live)+(p.auto?' (beregnet)':' (fast)')+'</div></div>'+
 '<div class="pactions"><button class="toggle'+(p.auto?' on':'')+'" data-act="ptog" data-v="'+p.id+'">'+
 (p.auto?'Auto':'Fast')+'</button>'+
-(p.auto?'':'<div class="hcpset"><button class="tiny" data-act="phcp" data-v="'+p.id+'" data-d="-1">-</button>'+
-'<span class="hcpval">'+p.hcp+'</span><button class="tiny" data-act="phcp" data-v="'+p.id+'" data-d="1">+</button></div>')+
+'<div class="hcpset"><button class="tiny" data-act="phcp" data-v="'+p.id+'" data-d="-1">-</button>'+
+'<button class="hcpval tiny" data-act="phcpset" data-v="'+p.id+'" title="Trykk for å skrive inn">'+hcpFmt(p.hcp)+'</button><button class="tiny" data-act="phcp" data-v="'+p.id+'" data-d="1">+</button></div>'+
 '<button class="tiny danger" data-act="delp" data-v="'+p.id+'">Fjern</button></div></div>'}).join('');
 return h+'<p class="foot">Auto-handicap regnes av de fire beste av dine siste atte 18-hullsrunder, ganget med 0,93. Under tre runder brukes tallet du satte selv.</p>'}
 
@@ -817,10 +818,12 @@ entry=null;commit();return}
 if(a==='addp'){
 var nm=(document.getElementById('p-name').value||'').trim();
 if(!nm)return;
-var hc=parseInt(document.getElementById('p-hcp').value,10);
+var hc=Math.round(parseFloat(String(document.getElementById('p-hcp').value).replace(',','.'))*10)/10;
 D.players.push({id:'p'+Date.now(),name:nm,hcp:isNaN(hc)?30:hc,auto:true});commit();return}
 if(a==='ptog'){var pp=player(v);pp.auto=!pp.auto;commit();return}
-if(a==='phcp'){var p2=player(v);p2.hcp=Math.max(0,p2.hcp+ +el.dataset.d);commit();return}
+if(a==='phcp'){var p2=player(v);p2.hcp=Math.min(54,Math.max(0,Math.round(((+p2.hcp||0)+ +el.dataset.d)*10)/10));commit();return}
+if(a==='phcpset'){var p3=player(v),inp=prompt('Handicap for '+p3.name+' (f.eks. 16,9)',hcpFmt(p3.hcp));if(inp==null)return;
+var nv=parseFloat(String(inp).replace(',','.'));if(isNaN(nv))return;p3.hcp=Math.min(54,Math.max(0,Math.round(nv*10)/10));commit();return}
 if(a==='delp'){if(!confirm('Fjerne spilleren og alle kortene?'))return;
 D.players=D.players.filter(function(x){return x.id!==v});
 ['blue','red','masters'].forEach(function(L){D.kvalik[L]=D.kvalik[L].filter(function(x){return x!==v})});
