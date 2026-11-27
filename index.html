@@ -465,6 +465,25 @@ return '<div class="card" style="padding:14px 16px;margin-bottom:14px">'+
 '<div class="sub" style="margin:4px 0 10px">'+ctpLine(c)+'</div>'+
 '<div class="lab" style="color:var(--brass)">JGL Longest Drive · hele sesongen</div>'+
 '<div class="sub" style="margin-top:4px">'+(ld?'<b>'+esc(player(ld.pid).name)+'</b> · '+ld.m+' m':'Ingen drives registrert ennå')+'</div></div>'}
+var LDS=null;
+function ldLiveHtml(){var st=LDS;
+if(!st)return '<p class="sub">Kobler til GSPro …</p>';
+var h='';
+if(st.error)h+='<p class="sub" style="color:var(--rust)">'+esc(st.error)+'</p>';
+if(st.active){var best=st.shots.reduce(function(m,x){return Math.max(m,x.m)},0);
+h+='<div class="card" style="padding:12px 14px;border-color:var(--brass)"><div class="lab" style="color:var(--brass)">LD-økt pågår · slå med driver på rangen i GSPro</div>'+
+'<div style="font-size:22px;margin:6px 0"><b>'+esc(st.name)+'</b> · '+st.shots.length+'/'+st.max+(best?' · beste '+best+' m':'')+'</div>'+
+(st.shots.length?'<div class="sub">'+st.shots.map(function(x,i){return (i+1)+': '+x.m+' m'}).join(' &nbsp; ')+'</div>':'<div class="sub">Venter på første slag …</div>')+
+(st.msg?'<div class="sub" style="color:var(--rust)">'+esc(st.msg)+'</div>':'')+
+'<div class="chips" style="margin-top:8px">'+(st.shots.length?'<button class="chip" data-act="ldsave">Lagre beste nå</button>':'')+'<button class="chip" data-act="ldcancel">Avbryt økt</button></div></div>'}
+else{h+='<button class="cta wide" data-act="ldstart"'+(ldPid?'':' disabled')+'>'+(ldPid&&player(ldPid)?'Start LD-økt for '+esc(player(ldPid).name)+' ('+st.max+' slag)':'Velg spiller for å starte LD-økt')+'</button>';
+if(st.saved)h+='<p class="sub" style="margin-top:6px">Sist lagret: <b>'+esc(st.saved.name)+'</b> · '+st.saved.m+' m (beste av '+st.saved.n+')</p>'}
+return h}
+function ldPoll(){if(RO||tab!=='bonus')return;
+fetch('/api/ld/status').then(function(r){return r.json()}).then(function(j){var was=LDS&&LDS.active;LDS=j;
+var el=document.getElementById('ldlive');if(el)el.innerHTML=ldLiveHtml()}).catch(function(){})}
+setInterval(ldPoll,1200);
+function ldPost(u,b){fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})}).then(function(r){return r.json()}).then(function(j){if(j&&!j.error)LDS=j;ldPoll();setTimeout(function(){fetch('/api/data').then(function(r){return r.json()}).then(function(d){D=d;myRev=D.rev||0;render()})},400)})}
 function viewBonus(){var w=cwSel==null?curWeek():cwSel,c=ctpOf(w),ev=evById(c.eventId);
 var h=head('Ukens closest to pin','+'+ctpPts()+' poeng til vinneren')+
 '<div class="card" style="padding:14px 16px">'+
@@ -485,8 +504,10 @@ var best=ldBest();
 h+=head('JGL Longest Drive','hele sesongen til '+fmtDate(D.end))+
 '<div class="card" style="padding:14px 16px">'+
 (best.length?'<div class="board">'+best.slice(0,10).map(function(x,i){return '<div class="row'+(i===0?' lead':'')+'"><div class="pos">'+(i+1)+'</div><div class="who"><div class="name">'+esc(player(x.pid).name)+'</div><div class="sub">'+esc(x.date||'')+'</div></div><div class="pts">'+x.m+' m</div></div>'}).join('')+'</div>':'<p class="sub">Ingen drives registrert ennå.</p>')+
-'<label class="lab adm" style="margin-top:12px">Registrer drive</label><div class="chips">'+D.players.map(function(p){
+'<label class="lab adm" style="margin-top:12px">Spiller</label><div class="chips">'+D.players.map(function(p){
 return '<button class="chip'+(ldPid===p.id?' on':'')+'" data-act="ldp" data-v="'+p.id+'">'+esc(p.name)+'</button>'}).join('')+'</div>'+
+'<div class="adm" id="ldlive" style="margin:10px 0">'+ldLiveHtml()+'</div>'+
+'<label class="lab adm">Eller legg inn manuelt</label>'+
 '<div class="addrow adm"><input class="in narrow" id="ld-m" inputmode="decimal" placeholder="m"><button class="ghost" data-act="ldadd">Legg til</button></div>'+
 ((D.longDrives||[]).length?'<div class="mini adm" style="margin-top:8px">'+(D.longDrives||[]).slice().reverse().slice(0,8).map(function(x){var p=player(x.pid);
 return '<div class="mrow"><span class="mname">'+(p?esc(p.name):'?')+' · '+x.m+' m <em class="part">'+esc(x.date||'')+'</em></span><button class="chip" data-act="lddel" data-v="'+x.id+'">Slett</button></div>'}).join('')+'</div>':'')+
@@ -720,7 +741,7 @@ var el=e.target.closest('[data-act]');if(!el||!D)return;
 var a=el.dataset.act, v=el.dataset.v;
 if(RO&&a!=='tab'&&a!=='toggleev'&&a!=='cwprev'&&a!=='cwnext')return;
 
-if(a==='tab'){tab=v;render();return}
+if(a==='tab'){tab=v;render();if(v==='bonus')ldPoll();return}
 if(a==='kvopen'){kvOpen=true;render();return}
 if(a==='kvclose'){kvOpen=false;render();return}
 if(a==='kvset'){var L=el.dataset.l,arr=D.kvalik[L],ix=arr.indexOf(v);
@@ -747,6 +768,9 @@ if(a==='cwwin'){cc.pid=cc.pid===v?'':v}
 if(a==='cwdist'){var dd=document.getElementById('cw-dist');cc.dist=dd?String(dd.value).replace(',','.').trim():''}
 commit();return}
 if(a==='ldp'){ldPid=ldPid===v?null:v;render();return}
+if(a==='ldstart'){if(ldPid)ldPost('/api/ld/start',{pid:ldPid});return}
+if(a==='ldsave'){ldPost('/api/ld/stop',{save:true});return}
+if(a==='ldcancel'){if(confirm('Avbryte økta uten å lagre?'))ldPost('/api/ld/stop',{save:false});return}
 if(a==='ldadd'){var lm=document.getElementById('ld-m'),mv=lm?parseFloat(String(lm.value).replace(',','.')):NaN;
 if(!ldPid||!(mv>0))return;D.longDrives=D.longDrives||[];var td=new Date();
 D.longDrives.push({id:'ld'+Date.now(),pid:ldPid,m:Math.round(mv*10)/10,date:('0'+td.getDate()).slice(-2)+'.'+('0'+(td.getMonth()+1)).slice(-2)+'.'+String(td.getFullYear()).slice(2)});commit();return}
