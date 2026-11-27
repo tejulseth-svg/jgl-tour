@@ -238,6 +238,53 @@ border-right:1px solid var(--line);display:flex;flex-direction:column;overflow-y
 .chip:hover,.pick:hover,.resbtn:hover{border-color:var(--muted);color:var(--text)}
 }
 @media (prefers-reduced-motion:no-preference){.row,.chip,.resbtn{transition:all .15s ease}}
+
+/* ---------- Denne uka (forsiden for deltakerne) ---------- */
+.wk-hero{position:relative;overflow:hidden;padding:26px 20px 22px;margin:0 0 14px;border:1px solid var(--line);
+background:radial-gradient(120% 90% at 100% 0%,rgba(134,197,181,.22),transparent 60%),linear-gradient(160deg,#1E3340 0%,#16232A 70%)}
+.wk-hero svg.topo{position:absolute;right:-40px;top:-30px;width:320px;height:320px;opacity:.16;pointer-events:none}
+.wk-eb{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--brass)}
+.wk-h{font-family:Archivo,'Arial Black',sans-serif;font-stretch:125%;font-weight:800;font-size:30px;line-height:1.02;margin:10px 0 12px;text-transform:uppercase}
+.wk-h em{font-style:normal;color:var(--brass)}
+.wk-lead{font-size:17px;line-height:1.5;color:var(--text);margin:0 0 6px}
+.wk-lead b{color:var(--moss);font-weight:700}
+.wk-soft{color:var(--muted);font-size:14px;margin:0}
+.wk-count{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.wk-stat{flex:1;min-width:92px;border:1px solid rgba(134,197,181,.35);padding:10px 12px;background:rgba(22,35,42,.55)}
+.wk-stat .n{font-family:Archivo,sans-serif;font-stretch:125%;font-weight:700;font-size:26px;color:var(--brass);line-height:1}
+.wk-stat .l{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+.wk-chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px}
+.wk-chip{font-size:12px;border:1px solid var(--line);background:var(--panel);padding:5px 9px;color:var(--muted)}
+.wk-chip b{color:var(--text);font-weight:600}
+.wk-ctp{display:flex;align-items:center;gap:16px;padding:18px;margin-bottom:12px;border:1px solid var(--brass);
+background:linear-gradient(90deg,rgba(134,197,181,.16),rgba(134,197,181,.03))}
+.wk-flag{flex:none;width:64px;height:64px;border-radius:50%;border:2px solid var(--brass);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.wk-flag .n{font-family:Archivo,sans-serif;font-stretch:125%;font-weight:800;font-size:24px;line-height:1}
+.wk-flag .l{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.14em;color:var(--brass)}
+.wk-sec{font-family:Archivo,sans-serif;font-stretch:125%;font-weight:700;font-size:18px;text-transform:uppercase;margin:22px 0 10px;display:flex;justify-content:space-between;align-items:baseline}
+.wk-sec span{font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:500;color:var(--muted);text-transform:none;letter-spacing:.05em}
+.wk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.wk-p{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);background:var(--panel)}
+.wk-p.done{border-color:rgba(155,227,201,.5)}
+.wk-av{flex:none;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+font-family:Archivo,sans-serif;font-stretch:125%;font-weight:700;font-size:14px;color:#16232A;background:var(--brass)}
+.wk-p.done .wk-av{background:var(--moss)}
+.wk-pn{font-weight:700;font-size:14px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wk-ps{font-size:11.5px;color:var(--muted)}
+.wk-p.done .wk-ps{color:var(--moss)}
+.wk-ld{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border:1px solid var(--line);background:var(--panel)}
+.wk-ld .v{font-family:Archivo,sans-serif;font-stretch:125%;font-weight:800;font-size:24px;color:var(--brass)}
+.wk-top{border:1px solid var(--line);background:var(--panel)}
+.wk-top .r{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.wk-top .r:last-child{border-bottom:0}
+.wk-top .pos{font-family:'IBM Plex Mono',monospace;color:var(--brass);width:18px}
+.wk-top .nm{flex:1;font-weight:600}
+.wk-top .pt{font-family:Archivo,sans-serif;font-stretch:125%;font-weight:700}
+.wk-more{display:block;width:100%;margin-top:10px;padding:12px;border:1px solid var(--line);color:var(--brass);
+font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+@media (min-width:700px){.wk-h{font-size:40px}.wk-hero{padding:34px 30px 28px}}
+@media (prefers-reduced-motion:no-preference){.wk-anim{animation:wkin .6s ease both}.wk-anim.d2{animation-delay:.08s}.wk-anim.d3{animation-delay:.16s}.wk-anim.d4{animation-delay:.24s}
+@keyframes wkin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}}
 </style>
 <script>window.JGL_RO=1</script>
 <style>
@@ -260,7 +307,7 @@ var SI=[7,3,15,11,1,13,17,5,9,8,16,4,10,2,14,18,6,12];
 var SEASON=[100,70,55,45,38,32,27,23,20,18,16,14,12,10,9,8,7,6,5,4];
 function ctpPts(){return D&&D.ctpPoints!=null?D.ctpPoints:25}
 
-var D=null, tab='tabell', status='klar', openEv=null;
+var D=null, tab=window.JGL_RO?'uka':'tabell', status='klar', openEv=null;
 var entry=null, hole=0, mOpen=null, mHole=0;
 var draft={open:false,pars:PARS.slice()};
 var saveTimer=null, myRev=0, kvOpen=false, gsList=null;
@@ -357,7 +404,7 @@ catch(e){}},5000);
 function render(){
 if(!D)return;
 var w=wide();
-var tabs=[['tabell','Tabell'],['runder','Runder'],['bonus','CTP / LD'],['kvalik','Kvalik'],['spillere','Spillere']]
+var tabs=[['uka','Denne uka'],['tabell','Tabell'],['runder','Runder'],['bonus','CTP / LD'],['kvalik','Kvalik'],['spillere','Spillere']]
 .filter(function(t){return !(w&&(t[0]==='tabell'||t[0]==='kvalik'))});
 if(w&&(tab==='tabell'||tab==='kvalik'))tab='runder';
 if(tab==='ryder')tab=w?'runder':'tabell'; /* Ryder Cup spilles i egen tavle */
@@ -365,7 +412,7 @@ if(tab==='ryder')tab=w?'runder':'tabell'; /* Ryder Cup spilles i egen tavle */
 var nav=tabs.map(function(t){return '<button class="nav-btn'+(tab===t[0]?' on':'')+
 '" data-act="tab" data-v="'+t[0]+'">'+t[1]+'</button>'}).join('');
 
-var main=tab==='tabell'?viewStandings():tab==='runder'?viewEvents():tab==='bonus'?viewBonus():tab==='kvalik'?head('Kvalifisert','')+viewKvalik():
+var main=tab==='uka'?viewWeek():tab==='tabell'?viewStandings():tab==='runder'?viewEvents():tab==='bonus'?viewBonus():tab==='kvalik'?head('Kvalifisert','')+viewKvalik():
 tab==='spillere'?viewPlayers():viewRyder();
 
 var html='<div class="shell"><div class="rail">'+
@@ -487,6 +534,49 @@ fetch('/api/ld/status').then(function(r){return r.json()}).then(function(j){var 
 var el=document.getElementById('ldlive');if(el)el.innerHTML=ldLiveHtml()}).catch(function(){})}
 setInterval(ldPoll,1200);
 function ldPost(u,b){fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})}).then(function(r){return r.json()}).then(function(j){if(j&&!j.error)LDS=j;ldPoll();setTimeout(function(){fetch('/api/data').then(function(r){return r.json()}).then(function(d){D=d;myRev=D.rev||0;render()})},400)})}
+
+/* ---------- Denne uka ---------- */
+function weekEvent(w){var c=ctpOf(w),ev=evById(c.eventId);if(ev)return ev;
+var today=new Date().toISOString().slice(0,10);
+var dated=D.events.filter(function(e){return e.date&&e.date<=today}).sort(function(a,b){return a.date<b.date?1:-1});
+if(dated.length)return dated[0];
+return D.events.slice().sort(function(a,b){return String(a.name).localeCompare(String(b.name),'nb',{numeric:true})})[0]}
+function weekSpan(w,ev){var a=w,b=w,cw=D.ctpWeeks||{};
+while(a>0&&cw[a-1]&&cw[a-1].eventId===ev.id)a--;
+while(b<totalWeeks()-1&&cw[b+1]&&cw[b+1].eventId===ev.id)b++;
+var s=dayTs(D.start)+a*7*DAY,e=dayTs(D.start)+b*7*DAY+6*DAY;return {a:s,b:e}}
+function dmy(ts){var d=new Date(ts);return d.getDate()+'. '+['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'][d.getMonth()]}
+function initials(n){var p=String(n||'?').replace(/[^A-Za-zÆØÅæøå \-]/g,'').split(/[ \-]+/).filter(Boolean);return ((p[0]||'?')[0]+(p.length>1?p[p.length-1][0]:'')).toUpperCase()}
+function viewWeek(){if(!D.events.length)return '<p class="sub">Serien er ikke satt opp ennå.</p>';
+var w=curWeek(),ev=weekEvent(w),c=ctpOf(w),sp=weekSpan(w,ev);
+var hole=c.hole||(ev.ctp&&ev.ctp.hole)||null;
+var left=Math.max(0,Math.ceil((sp.b+DAY-Date.now())/DAY));
+var done={};D.rounds.forEach(function(r){if(r.eventId===ev.id&&played(r.scores)>=18)done[r.playerId]=1});
+var nDone=D.players.filter(function(p){return done[p.id]}).length;
+var course=String(ev.course||'').replace(/\s*\(.*\)\s*$/,''), land=(String(ev.course||'').match(/\(([^)]*)\)/)||[])[1]||'';
+var topo='<svg class="topo" viewBox="0 0 200 200" fill="none" stroke="#86C5B5" stroke-width="1">'+[90,74,58,42,26,12].map(function(r,i){return '<ellipse cx="110" cy="90" rx="'+r+'" ry="'+(r*.78)+'" transform="rotate('+(i*7-20)+' 110 90)"/>'}).join('')+'</svg>';
+var h='<div class="wk-hero wk-anim">'+topo+
+'<div class="wk-eb">'+weekLabel(w)+' · '+esc(ev.name)+'</div>'+
+'<h1 class="wk-h">Velkommen til<br><em>ukens golfrunde</em></h1>'+
+'<p class="wk-lead">Ukens runde spilles på <b>'+esc(course)+'</b>'+(land?' ('+esc(land)+')':'')+' fra <b>'+dmy(sp.a)+'</b> til <b>'+dmy(sp.b)+'</b>.</p>'+
+'<p class="wk-soft">Du spiller når du har lyst og tid – én runde i perioden, så er du med.</p>'+
+'<div class="wk-count"><div class="wk-stat"><div class="n">'+left+'</div><div class="l">dager igjen</div></div>'+
+'<div class="wk-stat"><div class="n">'+nDone+'/'+D.players.length+'</div><div class="l">har spilt</div></div>'+
+'<div class="wk-stat"><div class="n">'+(ev.format==='slag'?'Slag':'Stbl')+'</div><div class="l">spilleform</div></div></div></div>';
+if(ev.oppsett){var parts=String(ev.oppsett).split(/\s*·\s*/).filter(Boolean);
+h+='<div class="wk-chips wk-anim d2">'+parts.map(function(t){var m=t.split(':');return '<span class="wk-chip">'+(m.length>1?esc(m[0])+': <b>'+esc(m.slice(1).join(':').trim())+'</b>':'<b>'+esc(t)+'</b>')+'</span>'}).join('')+'</div>'}
+if(hole){var hp=ev.pars&&ev.pars[hole-1];
+h+='<div class="wk-ctp wk-anim d2"><div class="wk-flag"><div class="n">'+hole+'</div><div class="l">HULL</div></div><div>'+
+'<div class="wk-eb">Ukens closest to pin</div><div style="font-size:16px;margin-top:4px">Hull <b>'+hole+'</b> på '+esc(course)+(hp?' · par '+hp:'')+'</div>'+
+'<div class="wk-ps" style="margin-top:4px">'+(c.pid&&player(c.pid)?'Leder: <b style="color:var(--text)">'+esc(player(c.pid).name)+'</b>'+(c.dist?' · '+c.dist+' m':''):'Nærmest hullet får '+ctpPts()+' bonuspoeng')+'</div></div></div>'}
+h+='<div class="wk-sec wk-anim d3">Deltakere<span>'+D.players.length+' påmeldt</span></div><div class="wk-grid wk-anim d3">'+
+D.players.slice().sort(function(a,b){return (done[b.id]||0)-(done[a.id]||0)||a.name.localeCompare(b.name,'nb')}).map(function(p){var ok=done[p.id];
+return '<div class="wk-p'+(ok?' done':'')+'"><div class="wk-av">'+esc(initials(p.name))+'</div><div style="min-width:0"><div class="wk-pn">'+esc(p.name)+'</div>'+
+'<div class="wk-ps">'+(ok?'✓ Har spilt':'Ikke spilt ennå')+' · hcp '+hcpFmt(hcpOf(p))+'</div></div></div>'}).join('')+'</div>';
+var ld=ldBest()[0];
+h+='<div class="wk-sec wk-anim d4">JGL Longest Drive<span>hele sesongen</span></div>'+
+'<div class="wk-ld wk-anim d4"><div>'+(ld?'<b>'+esc(player(ld.pid).name)+'</b><div class="wk-ps">'+esc(ld.date||'')+'</div>':'<span class="wk-soft">Ingen drives ennå – bli den første!</span>')+'</div>'+(ld?'<div class="v">'+ld.m+' m</div>':'')+'</div>';
+return h}
 function viewBonus(){var w=cwSel==null?curWeek():cwSel,c=ctpOf(w),ev=evById(c.eventId);
 var h=head('Ukens closest to pin','+'+ctpPts()+' poeng til vinneren')+
 '<div class="card" style="padding:14px 16px">'+
