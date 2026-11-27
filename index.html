@@ -515,8 +515,17 @@ return '<div class="mrow"><span class="mname">'+(p?esc(p.name):'?')+' · '+x.m+'
 '</div>';
 return h}
 
+var CARD=null;
+function cardHtml(){var c=CARD;if(!c)return '';
+return '<div class="lab" style="color:var(--brass)">Automatisk scoreføring fra GSPro</div>'+
+'<div class="sub" style="margin:4px 0 6px">'+esc(c.error||c.status||'')+'</div>'+
+(c.log&&c.log.length?'<div class="mini">'+c.log.slice(0,5).map(function(x){return '<div class="mrow"><span class="mname">'+esc(x.msg)+' <em class="part">'+esc(x.t)+'</em></span></div>'}).join('')+'</div>':
+'<div class="sub">Når scorekortet vises i GSPro etter runden, lagres kortene automatisk.</div>')}
+function cardPoll(){if(RO||tab!=='runder')return;fetch('/api/card/status').then(function(r){return r.json()}).then(function(j){CARD=j;var el=document.getElementById('cardlive');if(el)el.innerHTML=cardHtml()}).catch(function(){})}
+setInterval(cardPoll,5000);
 function viewEvents(){
 var h=head('Runder',D.events.length+' opprettet');
+h+='<div class="card adm" id="cardlive" style="padding:12px 14px;margin-bottom:14px">'+cardHtml()+'</div>';
 if(!draft.open)h+='<button class="cta" data-act="newev">Opprett runde</button>';
 else{
 h+='<div class="card">'+
@@ -742,7 +751,7 @@ var el=e.target.closest('[data-act]');if(!el||!D)return;
 var a=el.dataset.act, v=el.dataset.v;
 if(RO&&a!=='tab'&&a!=='toggleev'&&a!=='cwprev'&&a!=='cwnext')return;
 
-if(a==='tab'){tab=v;render();if(v==='bonus')ldPoll();return}
+if(a==='tab'){tab=v;render();if(v==='bonus')ldPoll();if(v==='runder')cardPoll();return}
 if(a==='kvopen'){kvOpen=true;render();return}
 if(a==='kvclose'){kvOpen=false;render();return}
 if(a==='kvset'){var L=el.dataset.l,arr=D.kvalik[L],ix=arr.indexOf(v);
