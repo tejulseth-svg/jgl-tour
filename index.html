@@ -1,0 +1,842 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101A22">
+<meta name="robots" content="noindex">
+<title>JGL-Tour</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;450;500;600&display=swap');
+
+:root{--bg:#101A22;--panel:#17242E;--panel2:#1E2E3A;--line:#2B3E4C;--text:#E6EEF4;
+--muted:#8AA2B2;--brass:#C89B4A;--moss:#6E9E7A;--rust:#B5654A;--blue:#5B8FD6;--red:#D2554A;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);min-height:100vh;
+font-family:'IBM Plex Sans',system-ui,sans-serif;padding-bottom:88px;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+button:focus-visible,input:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.boot{padding:80px 24px;color:var(--muted);font-size:14px}
+
+.hdr{padding:20px 18px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+.hdr-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.eyebrow{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--brass)}
+.wordmark{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:30px;line-height:.95;
+letter-spacing:.02em;text-transform:uppercase;margin:4px 0 0;display:flex;flex-direction:column}
+.wm-thin{font-weight:500;color:var(--muted);font-size:19px;white-space:nowrap}
+.pulse{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.14em;text-transform:uppercase;
+color:var(--muted);border:1px solid var(--line);padding:4px 7px;white-space:nowrap}
+.pulse.lagrer{color:var(--brass);border-color:var(--brass)}
+.pulse.feil{color:var(--rust);border-color:var(--rust)}
+
+.body{padding:18px 14px 24px;max-width:640px;margin:0 auto}
+.sechead{display:flex;align-items:baseline;justify-content:space-between;margin:0 4px 12px}
+.sechead h2{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.08em;
+font-size:20px;font-weight:600;margin:0}
+.note{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted)}
+
+.board{border-top:1px solid var(--line)}
+.row{position:relative;display:flex;align-items:center;gap:12px;padding:14px 12px;
+border-bottom:1px solid var(--line);overflow:hidden}
+.bar{position:absolute;left:0;top:0;bottom:0;background:rgba(200,155,74,.09)}
+.row.lead .bar{background:rgba(200,155,74,.16)}
+.row.lead{box-shadow:inset 3px 0 0 var(--brass)}
+.pos{position:relative;font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:700;
+color:var(--muted);width:30px;text-align:center}
+.row.lead .pos{color:var(--brass)}
+.who{position:relative;flex:1;min-width:0}
+.name{font-weight:500;font-size:15px}
+.sub{font-size:11.5px;color:var(--muted);margin-top:2px}
+.pts{position:relative;font-family:'IBM Plex Mono',monospace;font-size:19px;font-variant-numeric:tabular-nums}
+.row.lead .pts{color:var(--brass)}
+.foot{font-size:11px;color:var(--muted);line-height:1.6;margin:16px 4px 0}
+
+.card{background:var(--panel);border:1px solid var(--line);padding:14px;margin-bottom:10px}
+.cta{background:var(--brass);color:#101A22;font-weight:600;font-size:13.5px;padding:12px 18px;width:100%}
+.cta.tight{width:auto;padding:12px 14px;white-space:nowrap}
+.cta.wide{margin-top:14px}
+.ghost{border:1px solid var(--line);color:var(--muted);font-size:13px;padding:12px 16px;width:100%}
+.ghost.danger{color:var(--rust);border-color:rgba(181,101,74,.4)}
+.btnrow{display:flex;gap:8px;margin-top:12px}
+.field{margin-bottom:14px}
+.lab{display:block;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.12em;
+text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.in{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--text);
+padding:11px 12px;font-size:15px;font-family:inherit;border-radius:0}
+.hint{font-size:11px;color:var(--muted);margin:6px 0 0}
+.addrow{display:flex;gap:8px}
+.grow{flex:1;min-width:0}
+.narrow{width:64px;text-align:center}
+
+.seg{display:flex;border:1px solid var(--line)}
+.seg-btn{flex:1;padding:11px;font-size:13px;color:var(--muted)}
+.seg-btn.on{background:var(--panel2);color:var(--text)}
+.pargrid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.parcell{background:var(--bg);border:1px solid var(--line);padding:6px 2px;display:flex;
+flex-direction:column;align-items:center}
+.parnum{font-family:'IBM Plex Mono',monospace;font-size:8px;color:var(--muted)}
+.parval{font-family:'IBM Plex Mono',monospace;font-size:15px}
+
+.evhead{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;gap:10px}
+.evname{font-family:'Barlow Condensed',sans-serif;font-size:19px;font-weight:600;
+text-transform:uppercase;letter-spacing:.04em}
+.chev{font-family:'IBM Plex Mono',monospace;color:var(--brass);font-size:18px}
+.mini{margin-top:12px;border-top:1px solid var(--line)}
+.mrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.mpos{font-family:'IBM Plex Mono',monospace;color:var(--muted);width:16px;font-size:11px}
+.mname{flex:1;min-width:0}
+.part{color:var(--brass);font-style:normal;font-size:11px}
+.mval{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums}
+.mgross{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);width:62px;text-align:right}
+.pad{padding:10px 0}
+
+.prow{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pactions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.toggle{border:1px solid var(--line);padding:6px 10px;font-size:11px;color:var(--muted)}
+.toggle.on{border-color:var(--brass);color:var(--brass)}
+.hcpset{display:flex;align-items:center;gap:6px;border:1px solid var(--line);padding:3px 6px}
+.hcpval{font-family:'IBM Plex Mono',monospace;font-size:13px;min-width:20px;text-align:center}
+.tiny{font-size:12px;color:var(--muted);padding:6px 8px}
+.tiny.danger{color:var(--rust)}
+
+.sheet{position:fixed;inset:0;background:rgba(8,14,18,.86);z-index:20;overflow-y:auto;display:flex;align-items:flex-end}
+.sheet-in{background:var(--bg);border-top:2px solid var(--brass);width:100%;max-width:640px;
+margin:0 auto;padding:18px 14px 32px}
+.sheet-hdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;gap:12px}
+.x{font-size:12px;color:var(--muted);border:1px solid var(--line);padding:7px 12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);padding:9px 13px;font-size:13px;color:var(--muted)}
+.chip.on{border-color:var(--brass);color:var(--brass);background:rgba(200,155,74,.09)}
+
+.holehead{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);
+border-bottom:1px solid var(--line);padding:12px 0;margin-top:6px}
+.holeinfo{text-align:center}
+.holeno{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:600;
+text-transform:uppercase;letter-spacing:.06em}
+.step{font-size:26px;color:var(--brass);padding:4px 18px;line-height:1}
+.step:disabled{color:var(--line)}
+.scorer{display:flex;align-items:center;justify-content:center;gap:28px;padding:20px 0 12px}
+.big{font-size:30px;width:58px;height:58px;border:1px solid var(--line);color:var(--brass);line-height:1}
+.bigval{font-family:'IBM Plex Mono',monospace;font-size:56px;min-width:76px;text-align:center;
+font-variant-numeric:tabular-nums}
+.quick{display:flex;gap:6px;justify-content:center;margin-bottom:16px}
+.qbtn{border:1px solid var(--line);padding:9px 0;flex:1;font-family:'IBM Plex Mono',monospace;
+font-size:14px;color:var(--muted)}
+.strip{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;margin-bottom:16px}
+.cell{border:1px solid var(--line);padding:8px 0;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted)}
+.cell.done{color:var(--text);background:var(--panel)}
+.cell.on{border-color:var(--brass);color:var(--brass)}
+.totals{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
+.stat{background:var(--bg);padding:11px 4px;text-align:center}
+.statv{font-family:'IBM Plex Mono',monospace;font-size:18px;font-variant-numeric:tabular-nums}
+.statk{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+
+.cup{background:var(--panel);border:1px solid var(--line);padding:16px;margin-bottom:12px}
+.cupnames{display:flex;gap:8px;margin-bottom:10px}
+.teamin{flex:1;min-width:0;background:transparent;border:none;border-bottom:2px solid var(--line);
+color:var(--text);font-family:'Barlow Condensed',sans-serif;font-size:16px;text-transform:uppercase;
+letter-spacing:.05em;padding:4px 0}
+.teamin.a{border-color:var(--blue)}
+.teamin.b{border-color:var(--red);text-align:right}
+.cupscore{display:flex;align-items:center;justify-content:center;gap:16px;
+font-family:'IBM Plex Mono',monospace;font-size:40px;padding:6px 0}
+.ca{color:var(--blue)}.cb{color:var(--red)}.dash{color:var(--muted);font-size:20px}
+.track{position:relative;height:6px;background:var(--bg);display:flex}
+.fa{background:var(--blue)}.fb{background:var(--red);margin-left:auto}
+.mid{position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--muted)}
+.mcard{display:flex;flex-direction:column;gap:10px}
+.res{display:flex;gap:6px}
+.resbtn{flex:1;border:1px solid var(--line);padding:10px 4px;font-size:12px;color:var(--muted);
+overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.resbtn.on.A{border-color:var(--blue);color:var(--blue)}
+.resbtn.on.B{border-color:var(--red);color:var(--red)}
+.resbtn.on.H{border-color:var(--moss);color:var(--moss)}
+
+.won{margin-top:12px;border:1px solid var(--brass);color:var(--brass);padding:9px;text-align:center;
+font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.06em;font-size:14px}
+.mtop{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.status{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);
+border:1px solid var(--line);padding:3px 7px;white-space:nowrap}
+.status.shut{color:var(--brass);border-color:var(--brass)}
+.duel{display:flex;align-items:center;gap:8px}
+.duel>*{flex:1;min-width:0}
+.vs{flex:0 0 auto;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+.picklist{display:flex;flex-wrap:wrap;gap:4px}
+.pick{border:1px solid var(--line);padding:8px 10px;font-size:12px;color:var(--muted);
+overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.pick.set{width:100%;text-align:center;font-size:14px}
+.pick.set.a{border-color:var(--blue);color:var(--blue)}
+.pick.set.b{border-color:var(--red);color:var(--red)}
+.duelscore{display:flex;align-items:flex-start;gap:8px;padding:16px 0 10px}
+.mside{flex:1;min-width:0;text-align:center}
+.msname{font-family:'Barlow Condensed',sans-serif;font-size:16px;text-transform:uppercase;
+letter-spacing:.05em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mrowin{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px}
+.duelscore .big{font-size:22px;width:40px;height:44px}
+.duelscore .bigval{font-size:36px;min-width:46px}
+.mvs{flex:0 0 auto;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;padding-top:34px}
+.mstrip{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;margin:14px 0}
+.mcell{border:1px solid var(--line);padding:8px 0;font-family:'IBM Plex Mono',monospace;
+font-size:11px;color:var(--muted)}
+.mcell.wa{background:rgba(91,143,214,.22);color:var(--blue);border-color:rgba(91,143,214,.5)}
+.mcell.wb{background:rgba(210,85,74,.22);color:var(--red);border-color:rgba(210,85,74,.5)}
+.mcell.wh{background:var(--panel);color:var(--moss);border-color:rgba(110,158,122,.4)}
+.mcell.dead{opacity:.3}
+.mcell.on{box-shadow:inset 0 0 0 1px var(--text)}
+
+.kv-in{display:flex;flex-direction:column;gap:12px}
+.kbox{border:1px solid var(--line);background:var(--bg);padding:12px 14px}
+.kbox .kt{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.07em;font-size:15px;font-weight:600}
+.kbox .kd{font-size:11px;color:var(--muted);margin:2px 0 8px}
+.kteam{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.klab{font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:4px}
+.klab.b{color:var(--blue)}.klab.r{color:var(--red)}.klab.m{color:var(--brass)}
+.kname{font-size:13px;padding:3px 0;border-bottom:1px solid var(--line);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kname.none{color:var(--muted);border-bottom:none;font-style:italic}
+.kedit{margin-top:4px;font-size:11px;color:var(--brass);padding:6px 0;text-align:left}
+.rail .kv{padding:16px 14px 20px;border-top:1px solid var(--line)}
+.krow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.kopts{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.kopt{border:1px solid var(--line);padding:7px 10px;font-size:12px;color:var(--muted)}
+.kopt.on.b{border-color:var(--blue);color:var(--blue);background:rgba(91,143,214,.1)}
+.kopt.on.r{border-color:var(--red);color:var(--red);background:rgba(210,85,74,.1)}
+.kopt.on.m{border-color:var(--brass);color:var(--brass);background:rgba(200,155,74,.1)}
+.weeks{color:var(--moss)}.weeks.miss{color:var(--rust)}
+.empty{border:1px dashed var(--line);padding:28px 18px;text-align:center}
+.etitle{font-family:'Barlow Condensed',sans-serif;font-size:18px;text-transform:uppercase;
+letter-spacing:.05em;margin-bottom:5px}
+
+.nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--panel);
+border-top:1px solid var(--line);z-index:10;padding-bottom:env(safe-area-inset-bottom)}
+.nav-btn{flex:1;padding:16px 2px;font-family:'Barlow Condensed',sans-serif;font-size:14px;
+text-transform:uppercase;letter-spacing:.07em;font-weight:600;color:var(--muted)}
+.nav-btn.on{color:var(--brass);box-shadow:inset 0 2px 0 var(--brass)}
+.colside{display:none}
+
+@media (min-width:980px){
+body{padding-bottom:0}
+.shell{display:flex;align-items:flex-start;min-height:100vh}
+.rail{flex:0 0 236px;width:236px;position:sticky;top:0;height:100vh;background:var(--panel);
+border-right:1px solid var(--line);display:flex;flex-direction:column;overflow-y:auto}
+.hdr{position:static;background:transparent;padding:26px 20px;border-bottom:1px solid var(--line)}
+.hdr-row{flex-direction:column;align-items:flex-start;gap:16px}
+.wordmark{font-size:34px}.wm-thin{font-size:18px}
+.nav{position:static;flex-direction:column;border-top:none;background:transparent}
+.nav-btn{flex:0 0 auto;text-align:left;padding:15px 20px;font-size:15px;border-bottom:1px solid var(--line)}
+.nav-btn.on{background:var(--panel2);box-shadow:inset 3px 0 0 var(--brass)}
+.body{flex:1;min-width:0;max-width:1180px;padding:26px 28px 48px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:30px;align-items:start}
+.colside{display:block;position:sticky;top:26px;border-left:1px solid var(--line);padding-left:22px}
+.pargrid{grid-template-columns:repeat(9,1fr)}
+.strip,.mstrip{grid-template-columns:repeat(18,1fr)}
+.sheet{align-items:center;padding:28px}
+.sheet-in{max-width:620px;border:1px solid var(--line);border-top:2px solid var(--brass)}
+.cta:hover{filter:brightness(1.08)}
+.chip:hover,.pick:hover,.resbtn:hover{border-color:var(--muted);color:var(--text)}
+}
+@media (prefers-reduced-motion:no-preference){.row,.chip,.resbtn{transition:all .15s ease}}
+</style>
+<script>window.JGL_RO=1</script>
+<style>
+[data-act]:not([data-act=tab]):not([data-act=toggleev]):not([data-act=cwprev]):not([data-act=cwnext]){display:none!important}
+.adm{display:none!important}
+input:not(.teamin){display:none!important}
+input.teamin{pointer-events:none}
+.pulse{display:none!important}
+</style>
+</head>
+<body>
+<div id="app"><div class="boot">Henter tabellen...</div></div>
+
+<script>
+/* ---------- Oppsett ---------- */
+var PARS=[4,4,3,5,4,4,3,4,5,4,3,5,4,4,3,4,5,4];
+var SI=[7,3,15,11,1,13,17,5,9,8,16,4,10,2,14,18,6,12];
+var SEASON=[100,70,55,45,38,32,27,23,20,18,16,14,12,10,9,8,7,6,5,4];
+function ctpPts(){return D&&D.ctpPoints!=null?D.ctpPoints:25}
+
+var D=null, tab='tabell', status='klar', openEv=null;
+var entry=null, hole=0, mOpen=null, mHole=0;
+var draft={open:false,pars:PARS.slice()};
+var saveTimer=null, myRev=0, kvOpen=false, gsList=null;
+var RO=!!window.JGL_RO; /* offentlig visning: bare lesing */
+
+function wide(){return window.innerWidth>=980}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+
+/* ---------- Regnestykker ---------- */
+function strokesOnHole(ph,si){return Math.max(0,Math.floor(ph/18)+(si<=ph%18?1:0))}
+function gross(s){var t=0;for(var i=0;i<18;i++)t+=s[i]||0;return t}
+function played(s){var n=0;for(var i=0;i<18;i++)if(s[i]>0)n++;return n}
+function stbl(s,pars,ph){var t=0;for(var i=0;i<18;i++){if(!s[i])continue;
+var np=pars[i]+strokesOnHole(ph,SI[i]);t+=Math.max(0,2+(np-s[i]))}return t}
+
+function autoHcp(pid,fb){
+var ds=D.rounds.filter(function(r){return r.playerId===pid&&played(r.scores)===18})
+.sort(function(a,b){return b.ts-a.ts}).slice(0,8).map(function(r){
+var ev=D.events.find(function(e){return e.id===r.eventId});
+var par=ev?ev.pars.reduce(function(a,b){return a+b},0):72;return gross(r.scores)-par});
+if(ds.length<3)return fb;
+var best=ds.sort(function(a,b){return a-b}).slice(0,Math.min(4,ds.length));
+return Math.max(0,Math.round(best.reduce(function(a,b){return a+b},0)/best.length*0.93))}
+
+function hcpOf(p){return p.auto?autoHcp(p.id,p.hcp):p.hcp}
+function player(id){return D.players.find(function(p){return p.id===id})}
+
+function evStandings(ev){
+var rows=D.rounds.filter(function(r){return r.eventId===ev.id}).map(function(r){
+var p=player(r.playerId);if(!p)return null;
+var ph=r.hcpAtPlay!=null?r.hcpAtPlay:hcpOf(p);
+var g=gross(r.scores),par=ev.pars.reduce(function(a,b){return a+b},0);
+return {p:p,gross:g,toPar:g-par,net:g-ph,stbl:stbl(r.scores,ev.pars,ph),
+holes:played(r.scores),ph:ph,rid:r.id}}).filter(Boolean);
+rows.sort(function(a,b){return ev.format==='stableford'?b.stbl-a.stbl:a.net-b.net});
+return rows}
+
+function matchStrokes(hA,hB){var d=Math.abs(hA-hB),to=hA>hB?'a':'b';
+return SI.map(function(si){var s=strokesOnHole(d,si);
+return {a:to==='a'?s:0,b:to==='b'?s:0}})}
+
+function matchState(holes,hA,hB){
+var give=matchStrokes(hA,hB),up=0,pl=0,closedAt=null,closedUp=0,w=[];
+for(var i=0;i<18;i++){var h=holes[i]||{a:0,b:0};
+if(!h.a||!h.b){w.push(null);continue}
+pl=i+1;var na=h.a-give[i].a,nb=h.b-give[i].b;
+var r=na<nb?'a':(nb<na?'b':'h');w.push(r);
+if(r==='a')up++;if(r==='b')up--;
+if(closedAt===null&&Math.abs(up)>17-i){closedAt=i+1;closedUp=up}}
+var rem=18-pl,closed=closedAt!==null;
+var fin=closed?closedUp:up, lead=Math.abs(fin), label;
+if(pl===0)label='ikke startet';
+else if(closed&&closedAt<18)label=lead+'&'+(18-closedAt);
+else if(closed)label=lead+' opp';
+else if(pl===18)label=up===0?'delt':lead+' opp';
+else if(up===0)label='like etter '+pl;
+else if(lead===rem)label=lead+' opp, dormie';
+else label=lead+' opp etter '+pl;
+var dec=closed||pl===18;
+return {up:fin,played:pl,rem:rem,closed:closed,closedAt:closedAt,label:label,
+result:dec?(fin>0?'A':(fin<0?'B':'H')):null,give:give,w:w}}
+
+function emptyHoles(){var a=[];for(var i=0;i<18;i++)a.push({a:0,b:0});return a}
+
+/* ---------- Server ---------- */
+async function load(){
+try{var r=await fetch(RO?'data.json?t='+Date.now():'/api/data');D=await r.json();myRev=D.rev||0;render()}
+catch(e){document.getElementById('app').innerHTML='<div class="boot">Fikk ikke kontakt med serveren. Kjorer tour.py?</div>'}}
+
+function setStatus(s){status=s;var el=document.querySelector('.pulse');
+if(el){el.className='pulse '+s;el.textContent=s==='lagrer'?'lagrer':(s==='feil'?'ikke lagret':'lagret')}}
+
+async function save(){
+if(RO)return;
+setStatus('lagrer');
+try{var r=await fetch('/api/data',{method:'POST',headers:{'Content-Type':'application/json'},
+body:JSON.stringify(D)});var j=await r.json();myRev=j.rev;D.rev=j.rev;setStatus('klar')}
+catch(e){setStatus('feil')}}
+
+function commit(){render();save()}
+function saveSoon(){clearTimeout(saveTimer);saveTimer=setTimeout(save,700)}
+
+/* Henter inn endringer fra andre enheter nar ingenting er apent */
+setInterval(async function(){
+if(!D||entry||mOpen||draft.open||kvOpen)return;
+if(RO){try{var q=await fetch('data.json?t='+Date.now());var nd=await q.json();if(nd.rev!==myRev){D=nd;myRev=D.rev||0;render()}}catch(e){}return}
+try{var r=await fetch('/api/rev');var j=await r.json();
+if(j.rev!==myRev){var d=await fetch('/api/data');D=await d.json();myRev=D.rev||0;render()}}
+catch(e){}},5000);
+
+/* ---------- Visning ---------- */
+function render(){
+if(!D)return;
+var w=wide();
+var tabs=[['tabell','Tabell'],['runder','Runder'],['bonus','CTP / LD'],['kvalik','Kvalik'],['spillere','Spillere']]
+.filter(function(t){return !(w&&(t[0]==='tabell'||t[0]==='kvalik'))});
+if(w&&(tab==='tabell'||tab==='kvalik'))tab='runder';
+if(tab==='ryder')tab=w?'runder':'tabell'; /* Ryder Cup spilles i egen tavle */
+
+var nav=tabs.map(function(t){return '<button class="nav-btn'+(tab===t[0]?' on':'')+
+'" data-act="tab" data-v="'+t[0]+'">'+t[1]+'</button>'}).join('');
+
+var main=tab==='tabell'?viewStandings():tab==='runder'?viewEvents():tab==='bonus'?viewBonus():tab==='kvalik'?head('Kvalifisert','')+viewKvalik():
+tab==='spillere'?viewPlayers():viewRyder();
+
+var html='<div class="shell"><div class="rail">'+
+'<div class="hdr"><div class="hdr-row"><div>'+
+'<div class="eyebrow">Julseth Golf Lounge · vinterserie</div>'+
+'<h1 class="wordmark">JGL-Tour<span class="wm-thin">'+fmtDate(D.start)+' – '+fmtDate(D.end)+'</span></h1></div>'+
+'<div class="pulse '+status+'">'+(status==='lagrer'?'lagrer':(status==='feil'?'ikke lagret':'lagret'))+'</div>'+
+'</div></div><div class="nav">'+nav+'</div>'+(w?'<div class="kv">'+viewKvalik()+'</div>':'')+'</div>'+
+'<div class="body"><div class="cols"><div class="colmain">'+main+'</div>'+
+'<div class="colside">'+(w?viewStandings():'')+'</div></div></div></div>';
+
+if(entry)html+=viewScoreSheet();
+if(mOpen)html+=viewMatchSheet();
+if(kvOpen)html+=viewKvalikSheet();
+document.getElementById('app').innerHTML=html}
+
+/* ---------- Sesong og kvalik ---------- */
+var DAY=86400000;
+function dayTs(iso){var p=String(iso||'').split('-');return new Date(+p[0],(+p[1]||1)-1,+p[2]||1).getTime()}
+function fmtDate(iso){var p=String(iso||'').split('-');return p.length===3?(p[2]+'.'+p[1]+'.'+p[0].slice(2)):''}
+/* Uke 1 er de sju første dagene fra seriestart, uke 2 de neste sju, osv. */
+function weekIdx(ts){return Math.floor((ts-dayTs(D.start))/(7*DAY))}
+function weeksSoFar(){var s0=dayTs(D.start),e=dayTs(D.end)+DAY,now=Math.min(Date.now(),e);
+return now<s0?0:Math.min(weekIdx(now)+1,Math.ceil((e-s0)/(7*DAY)))}
+function weeksPlayed(pid){var s0=dayTs(D.start),e=dayTs(D.end)+DAY,set={};
+D.rounds.forEach(function(r){if(r.playerId===pid&&played(r.scores)===18&&r.ts>=s0&&r.ts<e)set[weekIdx(r.ts)]=1});
+return Object.keys(set).length}
+
+function kvNames(ids){var ps=(ids||[]).map(player).filter(Boolean);
+if(!ps.length)return '<div class="kname none">Ingen ennå</div>';
+return ps.map(function(p){return '<div class="kname">'+esc(p.name)+'</div>'}).join('')}
+
+function viewKvalik(){var k=D.kvalik;
+return '<div class="kv-in">'+
+'<div class="kbox"><div class="kt">Kvalik JGL-Ryder Cup</div><div class="kd">Lagspill i januar og februar</div>'+
+'<div class="kteam"><div><div class="klab b">Blått lag</div>'+kvNames(k.blue)+'</div>'+
+'<div><div class="klab r">Rødt lag</div>'+kvNames(k.red)+'</div></div></div>'+
+'<div class="kbox"><div class="kt">Kvalik JGL-Masters</div><div class="kd">Spilles i mars · vinneren får JGL-vandrepokalen</div>'+
+'<div class="klab m">Spillere</div>'+kvNames(k.masters)+'</div>'+
+'<button class="kedit" data-act="kvopen">Endre kvalifiserte ›</button></div>'}
+
+function viewKvalikSheet(){var k=D.kvalik;
+function opt(pid,list,cls,label){var on=k[list].indexOf(pid)>-1;
+return '<button class="kopt '+cls+(on?' on':'')+'" data-act="kvset" data-v="'+pid+'" data-l="'+list+'">'+label+'</button>'}
+return '<div class="sheet"><div class="sheet-in">'+
+'<div class="sheet-hdr"><div><div class="eyebrow">JGL-Tour</div><div class="evname">Kvalifiserte</div></div>'+
+'<button class="x" data-act="kvclose">Ferdig</button></div>'+
+(D.players.length?D.players.map(function(p){
+return '<div class="krow"><span class="name">'+esc(p.name)+'</span><span class="kopts">'+
+opt(p.id,'blue','b','Blått')+opt(p.id,'red','r','Rødt')+opt(p.id,'masters','m','Masters')+'</span></div>'}).join('')
+:'<p class="hint">Legg til spillere under Spillere først.</p>')+
+'<p class="hint">Blått og Rødt er lagene i JGL-Ryder Cup. En spiller kan bare være på ett lag.</p>'+
+'</div></div>'}
+
+function empty(t,l){return '<div class="empty"><div class="etitle">'+t+'</div><div class="sub">'+l+'</div></div>'}
+function head(l,n){return '<div class="sechead"><h2>'+l+'</h2><span class="note">'+n+'</span></div>'}
+
+function viewStandings(){
+var tot={};
+D.players.forEach(function(p){tot[p.id]={p:p,pts:0,starts:0,wins:0,ctp:0,best:null}});
+D.events.forEach(function(ev){
+evStandings(ev).filter(function(r){return r.holes===18}).forEach(function(r,i){
+var t=tot[r.p.id];if(!t)return;
+t.pts+=SEASON[i]!=null?SEASON[i]:3;t.starts++;if(i===0)t.wins++;
+if(t.best===null||r.toPar<t.best)t.best=r.toPar});
+});
+var cw=D.ctpWeeks||{};Object.keys(cw).forEach(function(k){var c=cw[k];if(c&&c.pid&&tot[c.pid]){tot[c.pid].pts+=ctpPts();tot[c.pid].ctp++}});
+var list=Object.keys(tot).map(function(k){return tot[k]}).filter(function(t){return t.starts>0||t.ctp>0})
+.sort(function(a,b){return b.pts-a.pts||b.wins-a.wins});
+if(!list.length)return bonusSummary()+head('Sesongtabell','')+empty('Ingen fullforte runder enna',
+'Legg til spillere, opprett en runde, sa fyller tabellen seg selv.');
+var top=list[0].pts||1, wk=weeksSoFar();
+return bonusSummary()+head('Sesongtabell',list.length+' spillere · '+D.events.length+' runder')+
+'<div class="board">'+list.map(function(t,i){
+return '<div class="row'+(i===0?' lead':'')+'">'+
+'<div class="bar" style="width:'+(t.pts/top*100)+'%"></div>'+
+'<div class="pos">'+(i+1)+'</div><div class="who"><div class="name">'+esc(t.p.name)+'</div>'+
+'<div class="sub">'+t.starts+' runder · '+t.wins+' seire'+(t.ctp?' · '+t.ctp+' CTP':'')+
+(wk?' · <span class="weeks'+(weeksPlayed(t.p.id)<wk?' miss':'')+'">'+weeksPlayed(t.p.id)+' av '+wk+' uker</span>':'')+
+(t.best!==null?' · beste '+(t.best>0?'+':'')+t.best:'')+'</div></div>'+
+'<div class="pts">'+t.pts+'</div></div>'}).join('')+'</div>'+
+'<p class="foot">Poeng etter plassering: 100 / 70 / 55 / 45 / 38 og nedover. Ukens closest to pin gir '+ctpPts()+' ekstra poeng. Kun fullførte 18-hullsrunder teller. Kravet i serien er minst én 18-hullsrunde i uka fra '+fmtDate(D.start)+' til '+fmtDate(D.end)+'.</p>'}
+
+/* ---------- Ukens closest to pin og Longest drive ---------- */
+var cwSel=null, ldPid=null;
+function totalWeeks(){return Math.max(1,Math.ceil((dayTs(D.end)+DAY-dayTs(D.start))/(7*DAY)))}
+function curWeek(){return Math.max(0,Math.min(weekIdx(Date.now()),totalWeeks()-1))}
+function dm(ts){var d=new Date(ts);return ('0'+d.getDate()).slice(-2)+'.'+('0'+(d.getMonth()+1)).slice(-2)}
+function weekLabel(i){var a=dayTs(D.start)+i*7*DAY;return 'Uke '+(i+1)+' · '+dm(a)+'–'+dm(a+6*DAY)}
+function ctpOf(w){return (D.ctpWeeks||{})[w]||{}}
+function evById(id){return D.events.find(function(e){return e.id===id})}
+function ldBest(){var b={};(D.longDrives||[]).forEach(function(x){if(!b[x.pid]||x.m>b[x.pid].m)b[x.pid]=x});
+return Object.keys(b).map(function(k){return b[k]}).filter(function(x){return player(x.pid)}).sort(function(a,b){return b.m-a.m})}
+function ctpLine(c){var ev=evById(c.eventId);
+return (ev?esc(ev.course):'Bane ikke valgt')+(c.hole?' · hull '+c.hole:'')+
+(c.pid&&player(c.pid)?' · <b>'+esc(player(c.pid).name)+'</b>'+(c.dist?' ('+c.dist+' m)':''):' · ingen vinner ennå')}
+function bonusSummary(){if(!D.events.length)return '';var w=curWeek(),c=ctpOf(w),ld=ldBest()[0];
+return '<div class="card" style="padding:14px 16px;margin-bottom:14px">'+
+'<div class="lab" style="color:var(--brass)">Ukens closest to pin · '+weekLabel(w)+'</div>'+
+'<div class="sub" style="margin:4px 0 10px">'+ctpLine(c)+'</div>'+
+'<div class="lab" style="color:var(--brass)">JGL Longest Drive · hele sesongen</div>'+
+'<div class="sub" style="margin-top:4px">'+(ld?'<b>'+esc(player(ld.pid).name)+'</b> · '+ld.m+' m':'Ingen drives registrert ennå')+'</div></div>'}
+function viewBonus(){var w=cwSel==null?curWeek():cwSel,c=ctpOf(w),ev=evById(c.eventId);
+var h=head('Ukens closest to pin','+'+ctpPts()+' poeng til vinneren')+
+'<div class="card" style="padding:14px 16px">'+
+'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">'+
+'<button class="chip" data-act="cwprev">‹</button><b>'+weekLabel(w)+'</b><button class="chip" data-act="cwnext">›</button></div>'+
+'<div class="sub" style="margin:10px 0">'+ctpLine(c)+'</div>'+
+'<label class="lab adm">Bane denne uka</label><div class="chips">'+D.events.map(function(e){
+return '<button class="chip'+(c.eventId===e.id?' on':'')+'" data-act="cwev" data-v="'+e.id+'">'+esc(e.name)+' · '+esc(e.course)+'</button>'}).join('')+'</div>'+
+(ev?'<label class="lab adm">Par 3-hull</label><div class="chips">'+ev.pars.map(function(p,i){return p===3?'<button class="chip'+(c.hole===i+1?' on':'')+'" data-act="cwhole" data-v="'+(i+1)+'">Hull '+(i+1)+'</button>':''}).join('')+'</div>':'')+
+(c.hole?'<label class="lab adm">Vinner</label><div class="chips">'+D.players.map(function(p){
+return '<button class="chip'+(c.pid===p.id?' on':'')+'" data-act="cwwin" data-v="'+p.id+'">'+esc(p.name)+'</button>'}).join('')+'</div>'+
+'<div class="addrow adm"><input class="in narrow" id="cw-dist" inputmode="decimal" placeholder="m" value="'+(c.dist||'')+'"><button class="ghost" data-act="cwdist">Lagre avstand (m)</button></div>':'')+
+'</div>';
+var past=Object.keys(D.ctpWeeks||{}).map(Number).filter(function(k){return ctpOf(k).pid}).sort(function(a,b){return b-a});
+if(past.length)h+='<div class="lab" style="margin:14px 0 6px">Tidligere uker</div><div class="mini" style="margin-bottom:14px">'+past.map(function(k){
+return '<div class="mrow"><span class="mname">'+weekLabel(k)+'<br><em class="part">'+ctpLine(ctpOf(k))+'</em></span></div>'}).join('')+'</div>';
+var best=ldBest();
+h+=head('JGL Longest Drive','hele sesongen til '+fmtDate(D.end))+
+'<div class="card" style="padding:14px 16px">'+
+(best.length?'<div class="board">'+best.slice(0,10).map(function(x,i){return '<div class="row'+(i===0?' lead':'')+'"><div class="pos">'+(i+1)+'</div><div class="who"><div class="name">'+esc(player(x.pid).name)+'</div><div class="sub">'+esc(x.date||'')+'</div></div><div class="pts">'+x.m+' m</div></div>'}).join('')+'</div>':'<p class="sub">Ingen drives registrert ennå.</p>')+
+'<label class="lab adm" style="margin-top:12px">Registrer drive</label><div class="chips">'+D.players.map(function(p){
+return '<button class="chip'+(ldPid===p.id?' on':'')+'" data-act="ldp" data-v="'+p.id+'">'+esc(p.name)+'</button>'}).join('')+'</div>'+
+'<div class="addrow adm"><input class="in narrow" id="ld-m" inputmode="decimal" placeholder="m"><button class="ghost" data-act="ldadd">Legg til</button></div>'+
+((D.longDrives||[]).length?'<div class="mini adm" style="margin-top:8px">'+(D.longDrives||[]).slice().reverse().slice(0,8).map(function(x){var p=player(x.pid);
+return '<div class="mrow"><span class="mname">'+(p?esc(p.name):'?')+' · '+x.m+' m <em class="part">'+esc(x.date||'')+'</em></span><button class="chip" data-act="lddel" data-v="'+x.id+'">Slett</button></div>'}).join('')+'</div>':'')+
+'</div>';
+return h}
+
+function viewEvents(){
+var h=head('Runder',D.events.length+' opprettet');
+if(!draft.open)h+='<button class="cta" data-act="newev">Opprett runde</button>';
+else{
+h+='<div class="card">'+
+'<div class="field"><label class="lab">Navn pa runden</label><input class="in" id="d-name" placeholder="Runde '+(D.events.length+1)+'"></div>'+
+'<div class="field"><label class="lab">Bane</label><input class="in" id="d-course" placeholder="Black Ryder Golf Course"></div>'+
+'<div class="field"><label class="lab">Spilleform</label><div class="seg">'+
+'<button class="seg-btn'+(draft.format!=='slag'?' on':'')+'" data-act="dfmt" data-v="stableford">Stableford</button>'+
+'<button class="seg-btn'+(draft.format==='slag'?' on':'')+'" data-act="dfmt" data-v="slag">Netto slag</button>'+
+'</div></div>'+
+'<div class="field"><label class="lab">Par per hull · totalt '+draft.pars.reduce(function(a,b){return a+b},0)+'</label>'+
+'<div class="pargrid">'+draft.pars.map(function(p,i){
+return '<button class="parcell" data-act="dpar" data-v="'+i+'"><span class="parnum">'+(i+1)+
+'</span><span class="parval">'+p+'</span></button>'}).join('')+'</div>'+
+'<p class="hint">Trykk pa et hull for a bytte par.</p></div>'+
+'<div class="btnrow"><button class="cta" data-act="saveev">Lagre runde</button>'+
+'<button class="ghost" data-act="cancelev">Avbryt</button></div></div>'}
+
+if(!D.events.length&&!draft.open)return h+empty('Ingen runder enna','Opprett den forste, sa kan gjengen registrere score.');
+
+h+=D.events.map(function(ev){
+var rows=evStandings(ev),op=openEv===ev.id;
+var s='<div class="card"><button class="evhead" data-act="toggleev" data-v="'+ev.id+'"><div>'+
+'<div class="evname">'+esc(ev.name)+'</div><div class="sub">'+esc(ev.course)+' · '+
+(ev.format==='stableford'?'Stableford':'Netto slag')+' · par '+
+ev.pars.reduce(function(a,b){return a+b},0)+' · '+rows.length+' kort</div>'+
+
+(ev.oppsett?'<div class="sub" style="margin-top:4px;opacity:.8">GSPro: '+esc(ev.oppsett)+'</div>':'')+'</div>'+
+'<span class="chev">'+(op?'-':'+')+'</span></button>';
+if(op){
+s+='<div class="mini">'+(rows.length?rows.map(function(r,i){
+return '<div class="mrow"><span class="mpos">'+(i+1)+'</span><span class="mname">'+esc(r.p.name)+
+(r.holes<18?'<em class="part"> '+r.holes+'/18</em>':'')+'</span>'+
+'<span class="mval">'+(ev.format==='stableford'?r.stbl+' p':r.net)+'</span>'+
+'<span class="mgross">'+r.gross+' ('+(r.toPar>0?'+':'')+r.toPar+')</span></div>'}).join('')
+:'<div class="sub pad">Ingen score levert.</div>')+'</div>'+
+viewCtp(ev)+
+'<div class="btnrow"><button class="cta" data-act="enter" data-v="'+ev.id+'">Registrer score</button>'+
+'<button class="ghost danger" data-act="delev" data-v="'+ev.id+'">Slett runde</button></div>'}
+return s+'</div>'}).join('');
+return h}
+
+function viewCtp(ev){return '';var c=ev.ctp||{};
+var p3=[];ev.pars.forEach(function(p,i){if(p===3)p3.push(i+1)});
+if(!p3.length)return '';
+return '<div class="field" style="margin-top:12px"><label class="lab">Closest to pin · +'+ctpPts()+' poeng</label>'+
+'<div class="chips">'+p3.map(function(h){return '<button class="chip'+(c.hole===h?' on':'')+'" data-act="ctphole" data-ev="'+ev.id+'" data-v="'+h+'">Hull '+h+'</button>'}).join('')+'</div>'+
+(c.hole?'<p class="hint">Hvem kom nærmest flagget på hull '+c.hole+'?</p><div class="chips">'+
+D.players.map(function(x){return '<button class="chip'+(c.pid===x.id?' on':'')+'" data-act="ctpwin" data-ev="'+ev.id+'" data-v="'+x.id+'">'+esc(x.name)+'</button>'}).join('')+
+(c.pid?'<button class="chip" data-act="ctpwin" data-ev="'+ev.id+'" data-v="">Ingen</button>':'')+'</div>':'')+'</div>'}
+
+function viewPlayers(){
+var h=head('Spillere',D.players.length+' i klubben')+
+'<div class="card"><div class="addrow">'+
+'<input class="in grow" id="p-name" placeholder="Navn">'+
+'<input class="in narrow" id="p-hcp" inputmode="numeric" value="30">'+
+'<button class="cta tight" data-act="addp">Legg til</button></div></div>';
+h+=D.players.map(function(p){
+var live=hcpOf(p);
+var n=D.rounds.filter(function(r){return r.playerId===p.id&&played(r.scores)===18}).length;
+return '<div class="card prow"><div><div class="name">'+esc(p.name)+'</div>'+
+'<div class="sub">'+n+' runder · handicap '+live+(p.auto?' (beregnet)':' (fast)')+'</div></div>'+
+'<div class="pactions"><button class="toggle'+(p.auto?' on':'')+'" data-act="ptog" data-v="'+p.id+'">'+
+(p.auto?'Auto':'Fast')+'</button>'+
+(p.auto?'':'<div class="hcpset"><button class="tiny" data-act="phcp" data-v="'+p.id+'" data-d="-1">-</button>'+
+'<span class="hcpval">'+p.hcp+'</span><button class="tiny" data-act="phcp" data-v="'+p.id+'" data-d="1">+</button></div>')+
+'<button class="tiny danger" data-act="delp" data-v="'+p.id+'">Fjern</button></div></div>'}).join('');
+return h+'<p class="foot">Auto-handicap regnes av de fire beste av dine siste atte 18-hullsrunder, ganget med 0,93. Under tre runder brukes tallet du satte selv.</p>'}
+
+function viewRyder(){
+var r=D.ryder;
+var res=r.matches.map(function(m){
+var a=player(m.aId),b=player(m.bId);
+var st=(a&&b)?matchState(m.holes||emptyHoles(),hcpOf(a),hcpOf(b)):null;
+return {m:m,a:a,b:b,st:st,live:st&&st.result?st.result:m.result}});
+var sa=res.reduce(function(s,x){return s+(x.live==='A'?1:(x.live==='H'?0.5:0))},0);
+var sb=res.reduce(function(s,x){return s+(x.live==='B'?1:(x.live==='H'?0.5:0))},0);
+var target=r.matches.length?r.matches.length/2+0.5:0;
+var tot=r.matches.length||1;
+
+var h=head('Ryder Cup',target?target+' poeng vinner':'ingen kamper')+
+'<div class="cup"><div class="cupnames">'+
+'<input class="teamin a" data-in="teamA" value="'+esc(r.teamA.name)+'">'+
+'<input class="teamin b" data-in="teamB" value="'+esc(r.teamB.name)+'"></div>'+
+'<div class="cupscore"><span class="ca">'+sa+'</span><span class="dash">-</span><span class="cb">'+sb+'</span></div>'+
+'<div class="track"><div class="fa" style="width:'+(sa/tot*100)+'%"></div>'+
+'<div class="fb" style="width:'+(sb/tot*100)+'%"></div><div class="mid"></div></div>'+
+((target&&(sa>=target||sb>=target))?'<div class="won">'+esc(sa>=target?r.teamA.name:r.teamB.name)+' har sikret cupen</div>':'')+
+'</div>';
+
+h+='<div class="card"><div class="addrow"><input class="in grow" id="m-name" placeholder="Navn pa kampen (valgfritt)">'+
+'<button class="cta tight" data-act="addm">Ny kamp</button></div></div>';
+
+h+=res.map(function(x){
+var m=x.m;
+var s='<div class="card mcard"><div class="mtop"><div class="name">'+esc(m.name)+'</div>'+
+((x.st&&x.st.played>0)?'<span class="status'+(x.st.closed?' shut':'')+'">'+x.st.label+'</span>':'')+'</div>';
+s+='<div class="duel">'+pickHtml(m,'a')+'<span class="vs">mot</span>'+pickHtml(m,'b')+'</div>';
+if(x.a&&x.b){s+='<button class="cta" data-act="playm" data-v="'+m.id+'">'+
+(x.st.played?'Fortsett kortet':'Spill hull for hull')+'</button>'}
+else{s+='<div class="res">'+[['A',r.teamA.name],['H','Delt'],['B',r.teamB.name]].map(function(o){
+return '<button class="resbtn'+(m.result===o[0]?' on '+o[0]:'')+'" data-act="mres" data-v="'+m.id+
+'" data-r="'+o[0]+'">'+esc(o[1])+'</button>'}).join('')+'</div>'}
+return s+'<button class="tiny danger" data-act="delm" data-v="'+m.id+'">Fjern kampen</button></div>'}).join('');
+
+if(!r.matches.length)h+=empty('Ingen kamper satt opp','Legg til kampene, velg spillere, sa teller tavlen seg selv.');
+return h+'<p class="foot">Matchplay spilles med full differanse: den med hoyest handicap far slagene sine pa hullene med lavest stroke index. Velger du ikke spillere, kan du sette resultatet manuelt i stedet.</p>'}
+
+function pickHtml(m,side){
+var cur=side==='a'?m.aId:m.bId, other=side==='a'?m.bId:m.aId;
+var p=player(cur);
+if(p)return '<button class="pick set '+side+'" data-act="clearpick" data-v="'+m.id+'" data-s="'+side+'">'+esc(p.name)+'</button>';
+var team=D.kvalik[side==='a'?'blue':'red'];
+var opts=D.players.filter(function(x){return x.id!==other&&(!team.length||team.indexOf(x.id)>-1)});
+if(!opts.length)return '<span class="sub">Ingen spillere</span>';
+return '<div class="picklist">'+opts.map(function(x){
+return '<button class="pick" data-act="setpick" data-v="'+m.id+'" data-s="'+side+'" data-p="'+x.id+'">'+
+esc(x.name)+'</button>'}).join('')+'</div>'}
+
+/* ---------- Scorekort ---------- */
+function viewScoreSheet(){
+var ev=D.events.find(function(e){return e.id===entry.eventId});
+if(!ev)return '';
+var p=entry.playerId?player(entry.playerId):null;
+var ph=p?hcpOf(p):0, par=ev.pars.reduce(function(a,b){return a+b},0);
+var sc=entry.scores;
+
+var h='<div class="sheet"><div class="sheet-in">'+
+'<div class="sheet-hdr"><div><div class="eyebrow">'+esc(ev.name)+'</div>'+
+'<div class="evname">'+esc(ev.course)+'</div></div>'+
+'<button class="x" data-act="closesheet">Lukk</button></div>'+
+'<div class="field"><label class="lab">Spiller</label><div class="chips">'+
+D.players.map(function(x){return '<button class="chip'+(entry.playerId===x.id?' on':'')+
+'" data-act="pickplayer" data-v="'+x.id+'">'+esc(x.name)+'</button>'}).join('')+'</div>'+
+(D.players.length?'':'<p class="hint">Legg til spillere under Spillere forst.</p>')+'</div>';
+
+if(!p)return h+'</div></div>';
+
+/* Hent kortet rett fra GSPro */
+h+='<button class="ghost wide" data-act="gsfetch" style="margin:4px 0 12px">⛳ Hent score fra GSPro</button>';
+if(gsList){
+if(gsList.error)h+='<p class="hint">'+esc(gsList.error)+'</p>';
+else if(!gsList.length)h+='<p class="hint">Fant ingen runder fra GSPro ennå.</p>';
+else h+='<div class="mini" style="margin-bottom:12px">'+gsList.map(function(g,i){
+return '<button class="mrow" style="width:100%;text-align:left;background:none;border:0;color:inherit;cursor:pointer" data-act="gspick" data-v="'+i+'">'+
+'<span class="mname">'+(g.same?'<b>'+esc(g.name)+'</b>':esc(g.name))+' · '+esc(g.course)+(g.match?' ✓':'')+'<br><em class="part">'+esc(g.date)+' · '+g.thru+'/18 hull</em></span>'+
+'<span class="mval">'+g.total+'</span></button>'}).join('')+'</div>';
+}
+
+var hp=ev.pars[hole], st=strokesOnHole(ph,SI[hole]), cur=sc[hole];
+h+='<div class="holehead">'+
+'<button class="step" data-act="hole" data-v="-1"'+(hole===0?' disabled':'')+'>&lsaquo;</button>'+
+'<div class="holeinfo"><div class="holeno">Hull '+(hole+1)+'</div>'+
+'<div class="sub">Par '+hp+' · SI '+SI[hole]+(st>0?' · '+st+' slag i tillegg':'')+'</div></div>'+
+'<button class="step" data-act="hole" data-v="1"'+(hole===17?' disabled':'')+'>&rsaquo;</button></div>'+
+'<div class="scorer"><button class="big" data-act="sc" data-v="-1">-</button>'+
+'<div class="bigval">'+(cur||'-')+'</div>'+
+'<button class="big" data-act="sc" data-v="1">+</button></div>'+
+'<div class="quick">'+[hp-1,hp,hp+1,hp+2].map(function(v){
+return '<button class="qbtn" data-act="qs" data-v="'+v+'">'+v+'</button>'}).join('')+'</div>'+
+'<div class="strip">'+sc.map(function(s,i){
+return '<button class="cell'+(i===hole?' on':'')+(s?' done':'')+'" data-act="goto" data-v="'+i+'">'+
+(s||'·')+'</button>'}).join('')+'</div>'+
+'<div class="totals">'+
+stat('Brutto',gross(sc)||'-')+
+stat('Mot par',played(sc)?((gross(sc)-par>0?'+':'')+(gross(sc)-par)):'-')+
+stat('Poeng',stbl(sc,ev.pars,ph))+
+stat('Hull',played(sc)+'/18')+'</div>'+
+'<button class="cta wide" data-act="savecard">Lagre kortet</button>';
+return h+'</div></div>'}
+
+function stat(k,v){return '<div class="stat"><div class="statv">'+v+'</div><div class="statk">'+k+'</div></div>'}
+
+/* ---------- Matchplay-kort ---------- */
+function viewMatchSheet(){
+var m=D.ryder.matches.find(function(x){return x.id===mOpen});
+if(!m)return '';
+var a=player(m.aId),b=player(m.bId);
+if(!a||!b)return '';
+var ev=D.events.find(function(e){return e.id===m.eventId});
+var pars=ev?ev.pars:PARS;
+var holes=m.holes||emptyHoles();
+var st=matchState(holes,hcpOf(a),hcpOf(b));
+var par=pars[mHole], cur=holes[mHole], both=cur.a>0&&cur.b>0;
+
+function side(k,pl,col){
+return '<div class="mside"><div class="msname '+col+'">'+esc(pl.name)+'</div>'+
+'<div class="sub">'+(st.give[mHole][k]>0?'+'+st.give[mHole][k]+' slag':'ingen slag')+'</div>'+
+'<div class="mrowin"><button class="big" data-act="ms" data-s="'+k+'" data-v="-1">-</button>'+
+'<div class="bigval">'+(cur[k]||'-')+'</div>'+
+'<button class="big" data-act="ms" data-s="'+k+'" data-v="1">+</button></div></div>'}
+
+var h='<div class="sheet"><div class="sheet-in">'+
+'<div class="sheet-hdr"><div><div class="eyebrow">'+esc(m.name)+'</div>'+
+'<div class="evname">'+st.label+'</div></div>'+
+'<button class="x" data-act="closematch">Lukk</button></div>'+
+'<div class="field"><label class="lab">Bane</label><div class="chips">'+
+'<button class="chip'+(!m.eventId?' on':'')+'" data-act="mcourse" data-v="">Standard par 72</button>'+
+D.events.map(function(e){return '<button class="chip'+(m.eventId===e.id?' on':'')+
+'" data-act="mcourse" data-v="'+e.id+'">'+esc(e.course)+'</button>'}).join('')+'</div></div>'+
+'<div class="holehead">'+
+'<button class="step" data-act="mhole" data-v="-1"'+(mHole===0?' disabled':'')+'>&lsaquo;</button>'+
+'<div class="holeinfo"><div class="holeno">Hull '+(mHole+1)+'</div>'+
+'<div class="sub">Par '+par+' · SI '+SI[mHole]+'</div></div>'+
+'<button class="step" data-act="mhole" data-v="1"'+(mHole===17?' disabled':'')+'>&rsaquo;</button></div>'+
+'<div class="duelscore">'+side('a',a,'ca')+'<div class="mvs">'+(st.w[mHole]?'':'mot')+'</div>'+side('b',b,'cb')+'</div>'+
+(both&&mHole<17?'<button class="ghost" data-act="mhole" data-v="1">Neste hull</button>':'')+
+'<div class="mstrip">'+holes.map(function(x,i){
+var w=st.w[i];
+return '<button class="mcell'+(i===mHole?' on':'')+(w?' w'+w:'')+
+((st.closed&&i>=st.closedAt)?' dead':'')+'" data-act="mgoto" data-v="'+i+'">'+(i+1)+'</button>'}).join('')+'</div>'+
+'<div class="totals">'+
+stat('Stilling',st.up===0?'AS':Math.abs(st.up))+
+stat('Leder',st.up===0?'-':esc((st.up>0?a.name:b.name).slice(0,6)))+
+stat('Spilt',st.played+'/18')+
+stat('Igjen',st.closed?0:st.rem)+'</div>'+
+(st.closed?'<div class="won">'+esc(st.up>0?a.name:b.name)+' vant '+st.label+'</div>':'')+
+'<button class="cta wide" data-act="closematch">Ferdig</button>';
+return h+'</div></div>'}
+
+/* ---------- Handlinger ---------- */
+document.addEventListener('click',function(e){
+var el=e.target.closest('[data-act]');if(!el||!D)return;
+var a=el.dataset.act, v=el.dataset.v;
+if(RO&&a!=='tab'&&a!=='toggleev'&&a!=='cwprev'&&a!=='cwnext')return;
+
+if(a==='tab'){tab=v;render();return}
+if(a==='kvopen'){kvOpen=true;render();return}
+if(a==='kvclose'){kvOpen=false;render();return}
+if(a==='kvset'){var L=el.dataset.l,arr=D.kvalik[L],ix=arr.indexOf(v);
+if(ix>-1)arr.splice(ix,1);else{arr.push(v);
+if(L==='blue'||L==='red'){var o=D.kvalik[L==='blue'?'red':'blue'],j=o.indexOf(v);if(j>-1)o.splice(j,1)}}
+commit();return}
+
+if(a==='newev'){draft={open:true,format:'stableford',pars:PARS.slice()};render();return}
+if(a==='cancelev'){draft={open:false,pars:PARS.slice()};render();return}
+if(a==='dfmt'){syncDraft();draft.format=v;render();return}
+if(a==='dpar'){syncDraft();var i=+v;draft.pars[i]=draft.pars[i]>=5?3:draft.pars[i]+1;render();return}
+if(a==='saveev'){
+syncDraft();
+var nm=(draft.name||'').trim()||('Runde '+(D.events.length+1));
+D.events.unshift({id:'e'+Date.now(),name:nm,course:(draft.course||'').trim()||'Ukjent bane',
+format:draft.format||'stableford',pars:draft.pars.slice(),date:new Date().toISOString().slice(0,10)});
+draft={open:false,pars:PARS.slice()};commit();return}
+if(a==='toggleev'){openEv=openEv===v?null:v;render();return}
+if(a==='cwprev'||a==='cwnext'){var cw0=cwSel==null?curWeek():cwSel;cwSel=Math.max(0,Math.min(totalWeeks()-1,cw0+(a==='cwnext'?1:-1)));render();return}
+if(a.indexOf('cw')===0){var wk=cwSel==null?curWeek():cwSel;D.ctpWeeks=D.ctpWeeks||{};var cc=D.ctpWeeks[wk]=D.ctpWeeks[wk]||{};
+if(a==='cwev'){if(cc.eventId!==v){cc.eventId=v;cc.hole=null;cc.pid='';cc.dist=''}}
+if(a==='cwhole'){cc.hole=+v}
+if(a==='cwwin'){cc.pid=cc.pid===v?'':v}
+if(a==='cwdist'){var dd=document.getElementById('cw-dist');cc.dist=dd?String(dd.value).replace(',','.').trim():''}
+commit();return}
+if(a==='ldp'){ldPid=ldPid===v?null:v;render();return}
+if(a==='ldadd'){var lm=document.getElementById('ld-m'),mv=lm?parseFloat(String(lm.value).replace(',','.')):NaN;
+if(!ldPid||!(mv>0))return;D.longDrives=D.longDrives||[];var td=new Date();
+D.longDrives.push({id:'ld'+Date.now(),pid:ldPid,m:Math.round(mv*10)/10,date:('0'+td.getDate()).slice(-2)+'.'+('0'+(td.getMonth()+1)).slice(-2)+'.'+String(td.getFullYear()).slice(2)});commit();return}
+if(a==='lddel'){D.longDrives=(D.longDrives||[]).filter(function(x){return x.id!==v});commit();return}
+if(a==='ctphole'||a==='ctpwin'){var ce=D.events.find(function(x){return x.id===el.dataset.ev});if(!ce)return;
+ce.ctp=ce.ctp||{};if(a==='ctphole'){if(ce.ctp.hole!==+v){ce.ctp.hole=+v;ce.ctp.pid=''}}else ce.ctp.pid=(ce.ctp.pid===v?'':v);commit();return}
+if(a==='delev'){if(!confirm('Slette runden og alle kortene?'))return;
+D.events=D.events.filter(function(x){return x.id!==v});
+D.rounds=D.rounds.filter(function(r){return r.eventId!==v});commit();return}
+
+if(a==='enter'){entry={eventId:v,playerId:'',scores:new Array(18).fill(0)};hole=0;render();return}
+if(a==='closesheet'){entry=null;gsList=null;render();return}
+if(a==='gsfetch'){gsList={error:'Henter fra GSPro …'};render();
+fetch('/score/api/rounds?limit=20').then(function(r){return r.json()}).then(function(d){
+var ev=D.events.find(function(x){return x.id===entry.eventId})||{course:''};
+var key=String(ev.course||'').toLowerCase().split(/[ (–-]/)[0];
+var nrm=function(x){return String(x||'').toLowerCase().replace(/[^a-z0-9æøå]/g,'')};
+var me=nrm((player(entry.playerId)||{}).name);
+var out=[];(d.rounds||[]).forEach(function(r){(r.players||[]).forEach(function(p){
+out.push({name:p.name,course:r.course||'',date:r.date||'',thru:p.thru||0,total:p.total||0,scores:(p.scores||[]).slice(0,18),
+match:!!key&&String(r.course||'').toLowerCase().indexOf(key)>-1,
+same:!!me&&nrm(p.name)===me})})});
+out.sort(function(a,b){return ((b.same+b.match)-(a.same+a.match))||(b.date>a.date?1:-1)});
+gsList=out;render()}).catch(function(){gsList={error:'Fikk ikke kontakt med GSPro-loggen.'};render()});return}
+if(a==='gspick'){var g=gsList&&gsList[+v];if(g){for(var gi=0;gi<18;gi++)entry.scores[gi]=+g.scores[gi]||0;hole=0}gsList=null;render();return}
+if(a==='pickplayer'){gsList=null;
+entry.playerId=v;
+var ex=D.rounds.find(function(r){return r.eventId===entry.eventId&&r.playerId===v});
+entry.scores=ex?ex.scores.slice():new Array(18).fill(0);hole=0;render();return}
+if(a==='hole'){hole=Math.max(0,Math.min(17,hole+ +v));render();return}
+if(a==='goto'){hole=+v;render();return}
+if(a==='sc'){var ev1=D.events.find(function(x){return x.id===entry.eventId});
+var c=entry.scores[hole];
+entry.scores[hole]=+v>0?(c?c+1:ev1.pars[hole]):Math.max(0,c-1);render();return}
+if(a==='qs'){entry.scores[hole]=+v;hole=Math.min(17,hole+1);render();return}
+if(a==='savecard'){
+if(!entry.playerId)return;
+var p=player(entry.playerId);
+D.rounds=D.rounds.filter(function(r){return !(r.eventId===entry.eventId&&r.playerId===entry.playerId)});
+D.rounds.push({id:'r'+Date.now(),eventId:entry.eventId,playerId:entry.playerId,
+scores:entry.scores.slice(),hcpAtPlay:hcpOf(p),ts:Date.now()});
+entry=null;commit();return}
+
+if(a==='addp'){
+var nm=(document.getElementById('p-name').value||'').trim();
+if(!nm)return;
+var hc=parseInt(document.getElementById('p-hcp').value,10);
+D.players.push({id:'p'+Date.now(),name:nm,hcp:isNaN(hc)?30:hc,auto:true});commit();return}
+if(a==='ptog'){var pp=player(v);pp.auto=!pp.auto;commit();return}
+if(a==='phcp'){var p2=player(v);p2.hcp=Math.max(0,p2.hcp+ +el.dataset.d);commit();return}
+if(a==='delp'){if(!confirm('Fjerne spilleren og alle kortene?'))return;
+D.players=D.players.filter(function(x){return x.id!==v});
+['blue','red','masters'].forEach(function(L){D.kvalik[L]=D.kvalik[L].filter(function(x){return x!==v})});
+D.rounds=D.rounds.filter(function(r){return r.playerId!==v});commit();return}
+
+if(a==='addm'){
+var mn=(document.getElementById('m-name').value||'').trim();
+D.ryder.matches.push({id:'m'+Date.now(),name:mn||('Kamp '+(D.ryder.matches.length+1)),
+aId:'',bId:'',eventId:'',holes:emptyHoles(),result:null});commit();return}
+if(a==='setpick'){var mm=findM(v);mm[el.dataset.s==='a'?'aId':'bId']=el.dataset.p;commit();return}
+if(a==='clearpick'){var m2=findM(v);m2[el.dataset.s==='a'?'aId':'bId']='';commit();return}
+if(a==='mres'){var m3=findM(v);m3.result=m3.result===el.dataset.r?null:el.dataset.r;commit();return}
+if(a==='delm'){if(!confirm('Fjerne kampen?'))return;
+D.ryder.matches=D.ryder.matches.filter(function(x){return x.id!==v});commit();return}
+if(a==='playm'){mOpen=v;var m4=findM(v);var hs=m4.holes||emptyHoles();
+var f=hs.findIndex(function(h){return !h.a||!h.b});mHole=f===-1?17:f;render();return}
+if(a==='closematch'){mOpen=null;render();return}
+if(a==='mcourse'){findM(mOpen).eventId=v;commit();return}
+if(a==='mhole'){mHole=Math.max(0,Math.min(17,mHole+ +v));render();return}
+if(a==='mgoto'){mHole=+v;render();return}
+if(a==='ms'){
+var m5=findM(mOpen);if(!m5.holes)m5.holes=emptyHoles();
+var ev2=D.events.find(function(x){return x.id===m5.eventId});
+var pr=(ev2?ev2.pars:PARS)[mHole];
+var k=el.dataset.s, c2=m5.holes[mHole][k];
+m5.holes[mHole][k]=+v>0?(c2?c2+1:pr):Math.max(0,c2-1);
+commit();return}
+});
+
+function findM(id){return D.ryder.matches.find(function(x){return x.id===id})}
+
+function syncDraft(){
+var n=document.getElementById('d-name'), c=document.getElementById('d-course');
+if(n)draft.name=n.value;if(c)draft.course=c.value}
+
+document.addEventListener('input',function(e){
+var el=e.target.closest('[data-in]');if(!el||!D)return;
+if(el.dataset.in==='teamA')D.ryder.teamA.name=el.value;
+if(el.dataset.in==='teamB')D.ryder.teamB.name=el.value;
+saveSoon()});
+
+window.addEventListener('resize',function(){render()});
+load();
+</script>
+</body>
+</html>
