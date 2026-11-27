@@ -241,7 +241,9 @@ border-right:1px solid var(--line);display:flex;flex-direction:column;overflow-y
 </style>
 <script>window.JGL_RO=1</script>
 <style>
-[data-act]:not([data-act=tab]):not([data-act=toggleev]):not([data-act=cwprev]):not([data-act=cwnext]){display:none!important}
+[data-act]:not([data-act=tab]):not([data-act=toggleev]):not([data-act=cwprev]):not([data-act=cwnext]):not([data-act=pname]){display:none!important}
+[data-act=pname]{pointer-events:none}
+[data-act=pname] span{display:none}
 .adm{display:none!important}
 input:not(.teamin){display:none!important}
 input.teamin{pointer-events:none}
@@ -585,7 +587,7 @@ var h=head('Spillere',D.players.length+' i klubben')+
 h+=D.players.map(function(p){
 var live=hcpOf(p);
 var n=D.rounds.filter(function(r){return r.playerId===p.id&&played(r.scores)===18}).length;
-return '<div class="card prow"><div><div class="name">'+esc(p.name)+'</div>'+
+return '<div class="card prow"><div><button class="name" data-act="pname" data-v="'+p.id+'" title="Trykk for å endre navn" style="background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;text-align:left">'+esc(p.name)+' <span style="opacity:.45;font-size:.8em">✎</span></button>'+
 '<div class="sub">'+n+' runder · handicap '+hcpFmt(live)+(p.auto?' (beregnet)':' (fast)')+'</div></div>'+
 '<div class="pactions"><button class="toggle'+(p.auto?' on':'')+'" data-act="ptog" data-v="'+p.id+'">'+
 (p.auto?'Auto':'Fast')+'</button>'+
@@ -831,6 +833,7 @@ var hc=Math.round(parseFloat(String(document.getElementById('p-hcp').value).repl
 D.players.push({id:'p'+Date.now(),name:nm,hcp:isNaN(hc)?30:hc,auto:true});commit();return}
 if(a==='ptog'){var pp=player(v);pp.auto=!pp.auto;commit();return}
 if(a==='phcp'){var p2=player(v);p2.hcp=Math.min(54,Math.max(0,Math.round(((+p2.hcp||0)+ +el.dataset.d)*10)/10));commit();return}
+if(a==='pname'){var pn=player(v),nn=prompt('Nytt navn',pn.name);if(nn==null)return;nn=nn.trim();if(!nn)return;pn.name=nn;commit();return}
 if(a==='phcpset'){var p3=player(v),inp=prompt('Handicap for '+p3.name+' (f.eks. 16,9)',hcpFmt(p3.hcp));if(inp==null)return;
 var nv=parseFloat(String(inp).replace(',','.'));if(isNaN(nv))return;p3.hcp=Math.min(54,Math.max(0,Math.round(nv*10)/10));commit();return}
 if(a==='delp'){if(!confirm('Fjerne spilleren og alle kortene?'))return;
