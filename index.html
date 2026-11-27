@@ -470,7 +470,7 @@ opt(p.id,'blue','b','Blått')+opt(p.id,'red','r','Rødt')+opt(p.id,'masters','m'
 function empty(t,l){return '<div class="empty"><div class="etitle">'+t+'</div><div class="sub">'+l+'</div></div>'}
 function head(l,n){return '<div class="sechead"><h2>'+l+'</h2><span class="note">'+n+'</span></div>'}
 
-function viewStandings(){
+function seasonList(){
 var tot={};
 D.players.forEach(function(p){tot[p.id]={p:p,pts:0,starts:0,wins:0,ctp:0,best:null}});
 D.events.forEach(function(ev){
@@ -482,6 +482,8 @@ if(t.best===null||r.toPar<t.best)t.best=r.toPar});
 var cw=D.ctpWeeks||{};Object.keys(cw).forEach(function(k){var c=cw[k];if(c&&c.pid&&tot[c.pid]){tot[c.pid].pts+=ctpPts();tot[c.pid].ctp++}});
 var list=Object.keys(tot).map(function(k){return tot[k]}).filter(function(t){return t.starts>0||t.ctp>0})
 .sort(function(a,b){return b.pts-a.pts||b.wins-a.wins});
+return list}
+function viewStandings(){var list=seasonList();
 if(!list.length)return bonusSummary()+head('Sesongtabell','')+empty('Ingen fullforte runder enna',
 'Legg til spillere, opprett en runde, sa fyller tabellen seg selv.');
 var top=list[0].pts||1, wk=weeksSoFar();
@@ -569,6 +571,12 @@ if(hole){var hp=ev.pars&&ev.pars[hole-1];
 h+='<div class="wk-ctp wk-anim d2"><div class="wk-flag"><div class="n">'+hole+'</div><div class="l">HULL</div></div><div>'+
 '<div class="wk-eb">Ukens closest to pin</div><div style="font-size:16px;margin-top:4px">Hull <b>'+hole+'</b> på '+esc(course)+(hp?' · par '+hp:'')+'</div>'+
 '<div class="wk-ps" style="margin-top:4px">'+(c.pid&&player(c.pid)?'Leder: <b style="color:var(--text)">'+esc(player(c.pid).name)+'</b>'+(c.dist?' · '+c.dist+' m':''):'Nærmest hullet får '+ctpPts()+' bonuspoeng')+'</div></div></div>'}
+var sl=seasonList();
+h+='<div class="wk-sec wk-anim d3">Sesongtabell<span>topp 5</span></div>'+
+(sl.length?'<div class="wk-top wk-anim d3">'+sl.slice(0,5).map(function(t,i){
+return '<div class="r"><span class="pos">'+(i+1)+'</span><span class="wk-av" style="width:30px;height:30px;font-size:11px">'+esc(initials(t.p.name))+'</span><span class="nm">'+esc(t.p.name)+'</span><span class="pt">'+t.pts+' p</span></div>'}).join('')+'</div>':
+'<div class="wk-ld wk-anim d3"><span class="wk-soft">Tabellen fylles opp når de første rundene er spilt.</span></div>')+
+(wide()?'':'<button class="wk-more" data-act="tab" data-v="tabell">Se hele tabellen ›</button>');
 h+='<div class="wk-sec wk-anim d3">Deltakere<span>'+D.players.length+' påmeldt</span></div><div class="wk-grid wk-anim d3">'+
 D.players.slice().sort(function(a,b){return (done[b.id]||0)-(done[a.id]||0)||a.name.localeCompare(b.name,'nb')}).map(function(p){var ok=done[p.id];
 return '<div class="wk-p'+(ok?' done':'')+'"><div class="wk-av">'+esc(initials(p.name))+'</div><div style="min-width:0"><div class="wk-pn">'+esc(p.name)+'</div>'+
