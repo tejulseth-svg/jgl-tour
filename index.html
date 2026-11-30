@@ -239,6 +239,17 @@ border-right:1px solid var(--line);display:flex;flex-direction:column;overflow-y
 }
 @media (prefers-reduced-motion:no-preference){.row,.chip,.resbtn{transition:all .15s ease}}
 
+
+/* ---------- Poengregler (vises bare i simmen) ---------- */
+.rules{border:1px solid var(--brass);background:linear-gradient(160deg,rgba(134,197,181,.12),rgba(22,35,42,.2));padding:18px 20px;margin:0 0 18px}
+.rules h2{font-family:Archivo,sans-serif;font-stretch:125%;font-weight:800;font-size:22px;text-transform:uppercase;margin:4px 0 12px}
+.rules .rg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.rules .rb{background:var(--panel);border:1px solid var(--line);padding:12px 14px}
+.rules .rb b{color:var(--brass)}
+.rules .rb p{margin:6px 0 0;font-size:14px;line-height:1.45;color:var(--text)}
+.rules .pts{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:8px}
+.rules .pts div{text-align:center;border:1px solid var(--line);padding:5px 0;font-size:12px;color:var(--muted)}
+.rules .pts div strong{display:block;font-family:Archivo,sans-serif;font-stretch:125%;font-size:17px;color:var(--text)}
 /* ---------- Denne uka (forsiden for deltakerne) ---------- */
 .wk-hero{position:relative;overflow:hidden;padding:26px 20px 22px;margin:0 0 14px;border:1px solid var(--line);
 background:radial-gradient(120% 90% at 100% 0%,rgba(134,197,181,.22),transparent 60%),linear-gradient(160deg,#1E3340 0%,#16232A 70%)}
@@ -549,6 +560,17 @@ while(b<totalWeeks()-1&&cw[b+1]&&cw[b+1].eventId===ev.id)b++;
 var s=dayTs(D.start)+a*7*DAY,e=dayTs(D.start)+b*7*DAY+6*DAY;return {a:s,b:e}}
 function dmy(ts){var d=new Date(ts);return d.getDate()+'. '+['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'][d.getMonth()]}
 function initials(n){var p=String(n||'?').replace(/[^A-Za-zÆØÅæøå \-]/g,'').split(/[ \-]+/).filter(Boolean);return ((p[0]||'?')[0]+(p.length>1?p[p.length-1][0]:'')).toUpperCase()}
+
+function rulesHtml(){var pl=['1.','2.','3.','4.','5.','6.','7.','8.','9.','10.'];
+return '<div class="rules adm"><div class="wk-eb">JGL-Tour · vinterserien</div><h2>Slik får du poeng</h2><div class="rg">'+
+'<div class="rb"><b>1 · Spill runden</b><p>Én 18-hullsrunde på ukens bane, når det passer deg. Spilleform er <b>Stableford</b> med ditt handicap: par gir 2 poeng, birdie 3, bogey 1 – med handicapslag på de vanskeligste hullene.</p></div>'+
+'<div class="rb"><b>2 · Plassering gir sesongpoeng</b><p>Alle på runden rangeres etter Stableford-poeng. Plasseringen gir poeng i sesongtabellen:</p>'+
+'<div class="pts">'+SEASON.slice(0,10).map(function(v,i){return '<div><strong>'+v+'</strong>'+pl[i]+'</div>'}).join('')+'</div>'+
+'<p style="color:var(--muted);font-size:12.5px">Deretter '+SEASON.slice(10).join(' / ')+', og 3 poeng for alle andre som fullfører.</p></div>'+
+'<div class="rb"><b>3 · Bonus</b><p><b>Ukens closest to pin:</b> nærmest hullet på ukens par 3 gir <b>'+ctpPts()+' ekstra poeng</b>.</p>'+
+'<p><b>JGL Longest Drive:</b> 8 driverslag per økt på rangen, så mange økter du vil. Lengste slag hele sesongen vinner – gir ikke tabellpoeng.</p></div>'+
+'<div class="rb"><b>4 · Viktig å vite</b><p>Bare fullførte 18-hullsrunder teller. Kortet registreres automatisk når GSPro viser scorekortet – la det stå oppe 15 sekunder. Bruk samme navn i GSPro som i JGL-Tour. Ett kort per spiller per runde i serien.</p></div>'+
+'</div></div>'}
 function viewWeek(){if(!D.events.length)return '<p class="sub">Serien er ikke satt opp ennå.</p>';
 var w=curWeek(),ev=weekEvent(w),c=ctpOf(w),sp=weekSpan(w,ev);
 var hole=c.hole||(ev.ctp&&ev.ctp.hole)||null;
@@ -627,6 +649,7 @@ setInterval(cardPoll,5000);
 function viewEvents(){
 var h=head('Runder',D.events.length+' opprettet');
 h+='<div class="card adm" id="cardlive" style="padding:12px 14px;margin-bottom:14px">'+cardHtml()+'</div>';
+if(!RO)h+=rulesHtml();
 if(!draft.open)h+='<button class="cta" data-act="newev">Opprett runde</button>';
 else{
 h+='<div class="card">'+
