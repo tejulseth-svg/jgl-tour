@@ -332,8 +332,8 @@ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function strokesOnHole(ph,si){return Math.max(0,Math.floor(ph/18)+(si<=ph%18?1:0))}
 function gross(s){var t=0;for(var i=0;i<18;i++)t+=s[i]||0;return t}
 function played(s){var n=0;for(var i=0;i<18;i++)if(s[i]>0)n++;return n}
-function stbl(s,pars,ph){var t=0;for(var i=0;i<18;i++){if(!s[i])continue;
-var np=pars[i]+strokesOnHole(ph,SI[i]);t+=Math.max(0,2+(np-s[i]))}return t}
+function stbl(s,pars,ph,si){si=si||SI;var t=0;for(var i=0;i<18;i++){if(!s[i])continue;
+var np=pars[i]+strokesOnHole(ph,si[i]);t+=Math.max(0,2+(np-s[i]))}return t}
 
 function autoHcp(pid,fb){
 var ds=D.rounds.filter(function(r){return r.playerId===pid&&played(r.scores)===18})
@@ -353,7 +353,7 @@ var rows=D.rounds.filter(function(r){return r.eventId===ev.id}).map(function(r){
 var p=player(r.playerId);if(!p)return null;
 var ph=r.hcpAtPlay!=null?r.hcpAtPlay:hcpOf(p);
 var g=gross(r.scores),par=ev.pars.reduce(function(a,b){return a+b},0);
-return {p:p,gross:g,toPar:g-par,net:g-ph,stbl:stbl(r.scores,ev.pars,ph),
+return {p:p,gross:g,toPar:g-par,net:g-ph,stbl:stbl(r.scores,ev.pars,ph,ev.si),
 holes:played(r.scores),ph:ph,rid:r.id}}).filter(Boolean);
 rows.sort(function(a,b){return ev.format==='stableford'?b.stbl-a.stbl:a.net-b.net});
 return rows}
@@ -798,11 +798,11 @@ return '<button class="mrow" style="width:100%;text-align:left;background:none;b
 '<span class="mval">'+g.total+'</span></button>'}).join('')+'</div>';
 }
 
-var hp=ev.pars[hole], st=strokesOnHole(ph,SI[hole]), cur=sc[hole];
+var hp=ev.pars[hole], st=strokesOnHole(ph,(ev.si||SI)[hole]), cur=sc[hole];
 h+='<div class="holehead">'+
 '<button class="step" data-act="hole" data-v="-1"'+(hole===0?' disabled':'')+'>&lsaquo;</button>'+
 '<div class="holeinfo"><div class="holeno">Hull '+(hole+1)+'</div>'+
-'<div class="sub">Par '+hp+' · SI '+SI[hole]+(st>0?' · '+st+' slag i tillegg':'')+'</div></div>'+
+'<div class="sub">Par '+hp+' · SI '+(ev.si||SI)[hole]+(st>0?' · '+st+' slag i tillegg':'')+'</div></div>'+
 '<button class="step" data-act="hole" data-v="1"'+(hole===17?' disabled':'')+'>&rsaquo;</button></div>'+
 '<div class="scorer"><button class="big" data-act="sc" data-v="-1">-</button>'+
 '<div class="bigval">'+(cur||'-')+'</div>'+
@@ -815,7 +815,7 @@ return '<button class="cell'+(i===hole?' on':'')+(s?' done':'')+'" data-act="got
 '<div class="totals">'+
 stat('Brutto',gross(sc)||'-')+
 stat('Mot par',played(sc)?((gross(sc)-par>0?'+':'')+(gross(sc)-par)):'-')+
-stat('Poeng',stbl(sc,ev.pars,ph))+
+stat('Poeng',stbl(sc,ev.pars,ph,ev.si))+
 stat('Hull',played(sc)+'/18')+'</div>'+
 '<button class="cta wide" data-act="savecard">Lagre kortet</button>';
 return h+'</div></div>'}
