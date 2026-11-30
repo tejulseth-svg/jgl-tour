@@ -620,7 +620,8 @@ function cardHtml(){var c=CARD;if(!c)return '';
 return '<div class="lab" style="color:var(--brass)">Automatisk scoreføring fra GSPro</div>'+
 '<div class="sub" style="margin:4px 0 6px">'+esc(c.error||c.status||'')+'</div>'+
 (c.log&&c.log.length?'<div class="mini">'+c.log.slice(0,5).map(function(x){return '<div class="mrow"><span class="mname">'+esc(x.msg)+' <em class="part">'+esc(x.t)+'</em></span></div>'}).join('')+'</div>':
-'<div class="sub">Når scorekortet vises i GSPro etter runden, lagres kortene automatisk.</div>')}
+'<div class="sub">Når scorekortet vises i GSPro etter runden, lagres kortene automatisk.</div>')+
+(c.log&&c.log.length?'<button class="ghost" data-act="cardretry" style="margin-top:8px">Les siste scorekort på nytt</button>':'')}
 function cardPoll(){if(RO||tab!=='runder')return;fetch('/api/card/status').then(function(r){return r.json()}).then(function(j){CARD=j;var el=document.getElementById('cardlive');if(el)el.innerHTML=cardHtml()}).catch(function(){})}
 setInterval(cardPoll,5000);
 function viewEvents(){
@@ -878,6 +879,7 @@ if(a==='cwwin'){cc.pid=cc.pid===v?'':v}
 if(a==='cwdist'){var dd=document.getElementById('cw-dist');cc.dist=dd?String(dd.value).replace(',','.').trim():''}
 commit();return}
 if(a==='ldp'){ldPid=ldPid===v?null:v;render();return}
+if(a==='cardretry'){fetch('/api/card/retry',{method:'POST'}).then(function(r){return r.json()}).then(function(){cardPoll();setTimeout(function(){fetch('/api/data').then(function(r){return r.json()}).then(function(d){D=d;myRev=D.rev||0;render()})},800)});return}
 if(a==='ldstart'){if(ldPid)ldPost('/api/ld/start',{pid:ldPid});return}
 if(a==='ldsave'){ldPost('/api/ld/stop',{save:true});return}
 if(a==='ldcancel'){if(confirm('Avbryte økta uten å lagre?'))ldPost('/api/ld/stop',{save:false});return}
