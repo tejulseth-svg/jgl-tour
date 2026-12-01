@@ -515,7 +515,7 @@ function totalWeeks(){return Math.max(1,Math.ceil((dayTs(D.end)+DAY-dayTs(D.star
 function curWeek(){return Math.max(0,Math.min(weekIdx(Date.now()),totalWeeks()-1))}
 function dm(ts){var d=new Date(ts);return ('0'+d.getDate()).slice(-2)+'.'+('0'+(d.getMonth()+1)).slice(-2)}
 function weekLabel(i){var a=dayTs(D.start)+i*7*DAY;return 'Uke '+(i+1)+' · '+dm(a)+'–'+dm(a+6*DAY)}
-function ctpOf(w){return (D.ctpWeeks||{})[w]||{}}
+function ctpOf(w){var c=(D.ctpWeeks||{})[w]||{};if(!c.hole&&c.eventId){var e=evById(c.eventId);if(e&&e.ctp&&e.ctp.hole)c=Object.assign({},c,{hole:e.ctp.hole})}return c}
 function evById(id){return D.events.find(function(e){return e.id===id})}
 function ldBest(){var b={};(D.longDrives||[]).forEach(function(x){if(!b[x.pid]||x.m>b[x.pid].m)b[x.pid]=x});
 return Object.keys(b).map(function(k){return b[k]}).filter(function(x){return player(x.pid)}).sort(function(a,b){return b.m-a.m})}
@@ -607,6 +607,24 @@ var ld=ldBest()[0];
 h+='<div class="wk-sec wk-anim d4">JGL Longest Drive<span>hele sesongen</span></div>'+
 '<div class="wk-ld wk-anim d4"><div>'+(ld?'<b>'+esc(player(ld.pid).name)+'</b><div class="wk-ps">'+esc(ld.date||'')+'</div>':'<span class="wk-soft">Ingen drives ennå – bli den første!</span>')+'</div>'+(ld?'<div class="v">'+ld.m+' m</div>':'')+'</div>';
 return h}
+
+var CTPS=null, ctpPid=null;
+function ctpLiveHtml(){var st=CTPS;if(!st)return '<p class="sub">Kobler til GSPro …</p>';var h='';
+if(st.error)h+='<p class="sub" style="color:var(--rust)">'+esc(st.error)+'</p>';
+if(st.active){h+='<div class="card" style="padding:12px 14px;border-color:var(--brass)"><div class="lab" style="color:var(--brass)">CTP-økt pågår · slå på CTP-hullet i GSPro</div>'+
+'<div style="font-size:22px;margin:6px 0"><b>'+esc(st.name)+'</b> · '+st.shots.length+'/'+st.max+' slag</div>'+
+(st.shots.length?'<div class="sub">'+st.shots.map(function(x,i){return (i+1)+': '+x.m+' m'}).join(' &nbsp; ')+'</div>':'<div class="sub">Venter på slaget …</div>')+
+(st.msg?'<div class="sub" style="color:var(--rust)">'+esc(st.msg)+'</div>':'')+
+'<div class="chips" style="margin-top:8px"><button class="chip" data-act="ctpcancel">Avbryt økt</button></div></div>'}
+else{h+='<button class="cta wide" data-act="ctpstart"'+(ctpPid?'':' disabled')+'>'+(ctpPid&&player(ctpPid)?'Start CTP-økt for '+esc(player(ctpPid).name):'Velg spiller for å starte CTP-økt')+'</button>';
+if(st.saved)h+='<p class="sub" style="margin-top:6px">Sist: <b>'+esc(st.saved.name)+'</b> · '+st.saved.m+' m'+(st.saved.lead?' – <b style="color:var(--moss)">ny leder!</b>':' – ikke nærmere enn lederen')+'</p>'}
+return h}
+function ctpPoll(){if(RO||tab!=='bonus')return;
+fetch('/api/ctp/status').then(function(r){return r.json()}).then(function(j){var was=CTPS&&CTPS.active;CTPS=j;
+var el=document.getElementById('ctplive');if(el)el.innerHTML=ctpLiveHtml();
+if(was&&!j.active)fetch('/api/data').then(function(r){return r.json()}).then(function(d){D=d;myRev=D.rev||0;render()})}).catch(function(){})}
+setInterval(ctpPoll,1200);
+function ctpPost(u,b){fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})}).then(function(r){return r.json()}).then(function(j){if(j&&!j.error)CTPS=j;ctpPoll();setTimeout(function(){fetch('/api/data').then(function(r){return r.json()}).then(function(d){D=d;myRev=D.rev||0;render()})},400)})}
 function viewBonus(){var w=cwSel==null?curWeek():cwSel,c=ctpOf(w),ev=evById(c.eventId);
 var h=head('Ukens closest to pin','+'+ctpPts()+' poeng til vinneren')+
 '<div class="card" style="padding:14px 16px">'+
@@ -619,6 +637,11 @@ return '<button class="chip'+(c.eventId===e.id?' on':'')+'" data-act="cwev" data
 (c.hole?'<label class="lab adm">Vinner</label><div class="chips">'+D.players.map(function(p){
 return '<button class="chip'+(c.pid===p.id?' on':'')+'" data-act="cwwin" data-v="'+p.id+'">'+esc(p.name)+'</button>'}).join('')+'</div>'+
 '<div class="addrow adm"><input class="in narrow" id="cw-dist" inputmode="decimal" placeholder="m" value="'+(c.dist||'')+'"><button class="ghost" data-act="cwdist">Lagre avstand (m)</button></div>':'')+
+(c.hole&&w===curWeek()?'<label class="lab adm" style="margin-top:14px">Automatisk fra GSPro – velg spilleren som skal slå</label><div class="chips adm">'+D.players.map(function(p){
+return '<button class="chip'+(ctpPid===p.id?' on':'')+'" data-act="ctpp" data-v="'+p.id+'">'+esc(p.name)+'</button>'}).join('')+'</div>'+
+'<div class="adm" id="ctplive" style="margin:10px 0">'+ctpLiveHtml()+'</div>'+
+(function(){var tr=(D.ctpTries||[]).filter(function(x){return x.week===w}).sort(function(a,b){return a.m-b.m});
+return tr.length?'<div class="mini adm">'+tr.slice(0,8).map(function(x,i){var p=player(x.pid);return '<div class="mrow"><span class="mname">'+(i+1)+'. '+(p?esc(p.name):'?')+' · '+x.m+' m</span></div>'}).join('')+'</div>':''})():'')+
 '</div>';
 var past=Object.keys(D.ctpWeeks||{}).map(Number).filter(function(k){return ctpOf(k).pid}).sort(function(a,b){return b-a});
 if(past.length)h+='<div class="lab" style="margin:14px 0 6px">Tidligere uker</div><div class="mini" style="margin-bottom:14px">'+past.map(function(k){
@@ -875,7 +898,7 @@ var el=e.target.closest('[data-act]');if(!el||!D)return;
 var a=el.dataset.act, v=el.dataset.v;
 if(RO&&a!=='tab'&&a!=='toggleev'&&a!=='cwprev'&&a!=='cwnext')return;
 
-if(a==='tab'){tab=v;render();if(v==='bonus')ldPoll();if(v==='runder')cardPoll();return}
+if(a==='tab'){tab=v;render();if(v==='bonus'){ldPoll();ctpPoll()}if(v==='runder')cardPoll();return}
 if(a==='kvopen'){kvOpen=true;render();return}
 if(a==='kvclose'){kvOpen=false;render();return}
 if(a==='kvset'){var L=el.dataset.l,arr=D.kvalik[L],ix=arr.indexOf(v);
@@ -903,6 +926,9 @@ if(a==='cwdist'){var dd=document.getElementById('cw-dist');cc.dist=dd?String(dd.
 commit();return}
 if(a==='ldp'){ldPid=ldPid===v?null:v;render();return}
 if(a==='cardretry'){fetch('/api/card/retry',{method:'POST'}).then(function(r){return r.json()}).then(function(){cardPoll();setTimeout(function(){fetch('/api/data').then(function(r){return r.json()}).then(function(d){D=d;myRev=D.rev||0;render()})},800)});return}
+if(a==='ctpp'){ctpPid=ctpPid===v?null:v;render();return}
+if(a==='ctpstart'){if(ctpPid)ctpPost('/api/ctp/start',{pid:ctpPid});return}
+if(a==='ctpcancel'){ctpPost('/api/ctp/stop',{save:false});return}
 if(a==='ldstart'){if(ldPid)ldPost('/api/ld/start',{pid:ldPid});return}
 if(a==='ldsave'){ldPost('/api/ld/stop',{save:true});return}
 if(a==='ldcancel'){if(confirm('Avbryte økta uten å lagre?'))ldPost('/api/ld/stop',{save:false});return}
