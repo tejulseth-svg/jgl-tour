@@ -811,7 +811,7 @@ D.players.map(function(x){return '<button class="chip'+(entry.playerId===x.id?' 
 if(!p)return h+'</div></div>';
 
 /* Hent kortet rett fra GSPro */
-h+='<button class="ghost wide" data-act="gsfetch" style="margin:4px 0 12px">⛳ Hent score fra GSPro</button>';
+h+='<button class="ghost wide" data-act="gsfetch" style="margin:4px 0 12px">⛳ Hent fra siste GSPro-scorekort</button>';
 if(gsList){
 if(gsList.error)h+='<p class="hint">'+esc(gsList.error)+'</p>';
 else if(!gsList.length)h+='<p class="hint">Fant ingen runder fra GSPro ennå.</p>';
@@ -945,23 +945,26 @@ D.rounds=D.rounds.filter(function(r){return r.eventId!==v});commit();return}
 
 if(a==='enter'){entry={eventId:v,playerId:'',scores:new Array(18).fill(0)};hole=0;render();return}
 if(a==='closesheet'){entry=null;gsList=null;render();return}
-if(a==='gsfetch'){gsList={error:'Henter fra GSPro …'};render();
-fetch('/score/api/rounds?limit=20').then(function(r){return r.json()}).then(function(d){
-var ev=D.events.find(function(x){return x.id===entry.eventId})||{course:''};
-var key=String(ev.course||'').toLowerCase().split(/[ (–-]/)[0];
-var nrm=function(x){return String(x||'').toLowerCase().replace(/[^a-z0-9æøå]/g,'')};
+if(a==='gsfetch'){gsList={error:'Henter siste scorekort fra GSPro …'};render();
+var nrm=function(x){return String(x||'').toLowerCase().replace(/ø/g,'o').replace(/æ/g,'ae').replace(/å/g,'a').replace(/[^a-z0-9]/g,'')};
 var me=nrm((player(entry.playerId)||{}).name);
-var out=[];(d.rounds||[]).forEach(function(r){(r.players||[]).forEach(function(p){
-out.push({name:p.name,course:r.course||'',date:r.date||'',thru:p.thru||0,total:p.total||0,scores:(p.scores||[]).slice(0,18),
-match:!!key&&String(r.course||'').toLowerCase().indexOf(key)>-1,
-same:!!me&&nrm(p.name)===me})})});
-out.sort(function(a,b){return ((b.same+b.match)-(a.same+a.match))||(b.date>a.date?1:-1)});
-gsList=out;render()}).catch(function(){gsList={error:'Fikk ikke kontakt med GSPro-loggen.'};render()});return}
+fetch('/api/data').then(function(r){return r.json()}).then(function(d){D=d;myRev=D.rev||0;
+var ex=D.rounds.find(function(r){return r.eventId===entry.eventId&&r.playerId===entry.playerId});
+if(ex){entry.scores=ex.scores.slice();hole=0;gsList={error:'Kortet er allerede registrert automatisk – tallene vises under.'};render();return}
+return fetch('/api/card/status').then(function(r){return r.json()}).then(function(c){
+var ps=(c.last&&c.last.players)||[];
+var g=ps.find(function(x){return nrm(x.name)===me})||ps.find(function(x){var n=nrm(x.name);return me&&n&&(n.indexOf(me)===0||me.indexOf(n)===0)});
+if(!g){gsList={error:'Fant ikke '+((player(entry.playerId)||{}).name||'spilleren')+' på siste scorekort fra GSPro'+(c.last&&c.last.course?' ('+c.last.course+')':'')+'.'};render();return}
+if(!g.ok){gsList={error:'Siste scorekort kunne ikke leses helt ('+g.why+') – legg inn hull for hull.'};render();return}
+for(var gi=0;gi<18;gi++)entry.scores[gi]=+g.scores[gi]||0;hole=0;gsList=null;render()})})
+.catch(function(){gsList={error:'Fikk ikke kontakt med JGL-Tour.'};render()});return}
 if(a==='gspick'){var g=gsList&&gsList[+v];if(g){for(var gi=0;gi<18;gi++)entry.scores[gi]=+g.scores[gi]||0;hole=0}gsList=null;render();return}
 if(a==='pickplayer'){gsList=null;
 entry.playerId=v;
 var ex=D.rounds.find(function(r){return r.eventId===entry.eventId&&r.playerId===v});
-entry.scores=ex?ex.scores.slice():new Array(18).fill(0);hole=0;render();return}
+entry.scores=ex?ex.scores.slice():new Array(18).fill(0);hole=0;render();
+fetch('/api/data').then(function(r){return r.json()}).then(function(d){if(!entry||entry.playerId!==v)return;D=d;myRev=D.rev||0;
+var ex2=D.rounds.find(function(r){return r.eventId===entry.eventId&&r.playerId===v});if(ex2&&!ex){entry.scores=ex2.scores.slice();render()}}).catch(function(){});return}
 if(a==='hole'){hole=Math.max(0,Math.min(17,hole+ +v));render();return}
 if(a==='goto'){hole=+v;render();return}
 if(a==='sc'){var ev1=D.events.find(function(x){return x.id===entry.eventId});
