@@ -615,8 +615,8 @@ if(st.active){h+='<div class="card" style="padding:12px 14px;border-color:var(--
 '<div style="font-size:22px;margin:6px 0"><b>'+esc(st.name)+'</b> · '+st.shots.length+'/'+st.max+' slag</div>'+
 (st.shots.length?'<div class="sub">'+st.shots.map(function(x,i){return (i+1)+': '+x.m+' m'}).join(' &nbsp; ')+'</div>':'<div class="sub">Venter på slaget …</div>')+
 (st.msg?'<div class="sub" style="color:var(--rust)">'+esc(st.msg)+'</div>':'')+
-'<div class="chips" style="margin-top:8px"><button class="chip" data-act="ctpcancel">Avbryt økt</button></div></div>'}
-else{h+='<button class="cta wide" data-act="ctpstart"'+(ctpPid?'':' disabled')+'>'+(ctpPid&&player(ctpPid)?'Start CTP-økt for '+esc(player(ctpPid).name):'Velg spiller for å starte CTP-økt')+'</button>';
+'<div class="chips" style="margin-top:8px">'+(st.shots.length?'<button class="chip" data-act="ctpsave">Lagre beste nå</button>':'')+'<button class="chip" data-act="ctpcancel">Avbryt økt</button></div></div>'}
+else{h+='<button class="cta wide" data-act="ctpstart"'+(ctpPid?'':' disabled')+'>'+(ctpPid&&player(ctpPid)?'Start CTP-økt for '+esc(player(ctpPid).name)+' ('+st.max+' slag)':'Velg spiller for å starte CTP-økt')+'</button>';
 if(st.saved)h+='<p class="sub" style="margin-top:6px">Sist: <b>'+esc(st.saved.name)+'</b> · '+st.saved.m+' m'+(st.saved.lead?' – <b style="color:var(--moss)">ny leder!</b>':' – ikke nærmere enn lederen')+'</p>'}
 return h}
 function ctpPoll(){if(RO||tab!=='bonus')return;
@@ -624,7 +624,7 @@ fetch('/api/ctp/status').then(function(r){return r.json()}).then(function(j){var
 var el=document.getElementById('ctplive');if(el)el.innerHTML=ctpLiveHtml();
 if(was&&!j.active)fetch('/api/data').then(function(r){return r.json()}).then(function(d){D=d;myRev=D.rev||0;render()})}).catch(function(){})}
 setInterval(ctpPoll,1200);
-function ctpPost(u,b){fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})}).then(function(r){return r.json()}).then(function(j){if(j&&!j.error)CTPS=j;ctpPoll();setTimeout(function(){fetch('/api/data').then(function(r){return r.json()}).then(function(d){D=d;myRev=D.rev||0;render()})},400)})}
+function ctpPost(u,b){fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})}).then(function(r){return r.json()}).then(function(j){if(j&&j.error)alert(j.error);if(j&&!j.error)CTPS=j;ctpPoll();setTimeout(function(){fetch('/api/data').then(function(r){return r.json()}).then(function(d){D=d;myRev=D.rev||0;render()})},400)})}
 function viewBonus(){var w=cwSel==null?curWeek():cwSel,c=ctpOf(w),ev=evById(c.eventId);
 var h=head('Ukens closest to pin','+'+ctpPts()+' poeng til vinneren')+
 '<div class="card" style="padding:14px 16px">'+
@@ -928,6 +928,7 @@ if(a==='ldp'){ldPid=ldPid===v?null:v;render();return}
 if(a==='cardretry'){fetch('/api/card/retry',{method:'POST'}).then(function(r){return r.json()}).then(function(){cardPoll();setTimeout(function(){fetch('/api/data').then(function(r){return r.json()}).then(function(d){D=d;myRev=D.rev||0;render()})},800)});return}
 if(a==='ctpp'){ctpPid=ctpPid===v?null:v;render();return}
 if(a==='ctpstart'){if(ctpPid)ctpPost('/api/ctp/start',{pid:ctpPid});return}
+if(a==='ctpsave'){ctpPost('/api/ctp/stop',{save:true});return}
 if(a==='ctpcancel'){ctpPost('/api/ctp/stop',{save:false});return}
 if(a==='ldstart'){if(ldPid)ldPost('/api/ld/start',{pid:ldPid});return}
 if(a==='ldsave'){ldPost('/api/ld/stop',{save:true});return}
