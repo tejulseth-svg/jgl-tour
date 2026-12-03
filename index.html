@@ -251,6 +251,19 @@ border-right:1px solid var(--line);display:flex;flex-direction:column;overflow-y
 .rules .pts div{text-align:center;border:1px solid var(--line);padding:5px 0;font-size:12px;color:var(--muted)}
 .rules .pts div strong{display:block;font-family:Archivo,sans-serif;font-stretch:125%;font-size:17px;color:var(--text)}
 /* ---------- Denne uka (forsiden for deltakerne) ---------- */
+.wk-rules{border:1px solid var(--line);background:var(--panel);margin-top:8px}
+.wk-rules summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.wk-rules summary::-webkit-details-marker{display:none}
+.wk-rules summary:after{content:'+';font-family:'IBM Plex Mono',monospace;color:var(--brass);font-size:18px}
+.wk-rules[open] summary:after{content:'–'}
+.wk-rules .rbody{padding:0 16px 14px}
+.wk-rules h4{margin:12px 0 4px;font-size:12px;font-family:'IBM Plex Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--brass)}
+.wk-rules p,.wk-rules li{font-size:14px;line-height:1.5;margin:0;color:var(--text)}
+.wk-rules ul{margin:4px 0 0;padding-left:18px}
+.wk-rules .pts{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:6px}
+.wk-rules .pts div{text-align:center;border:1px solid var(--line);padding:4px 0;font-size:11px;color:var(--muted)}
+.wk-rules .pts strong{display:block;font-size:15px;color:var(--text)}
+
 .wk-hero{position:relative;overflow:hidden;padding:26px 20px 22px;margin:0 0 14px;border:1px solid var(--line);
 background:radial-gradient(120% 90% at 100% 0%,rgba(134,197,181,.22),transparent 60%),linear-gradient(160deg,#1E3340 0%,#16232A 70%)}
 .wk-hero svg.topo{position:absolute;right:-40px;top:-30px;width:320px;height:320px;opacity:.16;pointer-events:none}
@@ -577,6 +590,23 @@ return '<div class="rules adm"><div class="wk-eb">JGL-Tour · vinterserien</div>
 '<p><b>JGL Longest Drive:</b> 8 driverslag per økt på rangen, så mange økter du vil. Lengste slag hele sesongen vinner – gir ikke tabellpoeng.</p></div>'+
 '<div class="rb"><b>4 · Viktig å vite</b><p>Bare fullførte 18-hullsrunder teller. Kortet registreres automatisk når GSPro viser scorekortet – la det stå oppe 15 sekunder. Bruk samme navn i GSPro som i JGL-Tour. Ett kort per spiller per runde i serien.</p></div>'+
 '</div></div>'}
+
+function rulesMobile(){var pl=['1.','2.','3.','4.','5.','6.','7.','8.','9.','10.'];
+function box(t,b,open){return '<details class="wk-rules"'+(open?' open':'')+'><summary>'+t+'</summary><div class="rbody">'+b+'</div></details>'}
+return '<div class="wk-sec wk-anim d4">Regler<span>trykk for å åpne</span></div>'+
+box('Slik får du poeng',
+'<h4>Ukens runde</h4><p>Spill én 18-hullsrunde på ukens bane når det passer deg. Spilleform er <b>Stableford med handicap</b>: par = 2 poeng, birdie = 3, bogey = 1.</p>'+
+'<h4>Sesongpoeng etter plassering</h4><div class="pts">'+SEASON.slice(0,10).map(function(v,i){return '<div><strong>'+v+'</strong>'+pl[i]+'</div>'}).join('')+'</div>'+
+'<p style="margin-top:6px;color:var(--muted);font-size:12.5px">Deretter '+SEASON.slice(10,14).join(' / ')+' … og 3 poeng til alle som fullfører.</p>'+
+'<h4>Ukens closest to pin</h4><p>3 forsøk på ukens par 3-hull. Nærmest hullet får <b>'+ctpPts()+' ekstra poeng</b>.</p>'+
+'<h4>JGL Longest Drive</h4><p>8 driverslag per økt på rangen. Lengste slag i hele sesongen vinner.</p>')+
+box('Handicap',
+'<ul><li><b>Runde 1 og 2:</b> du spiller med handicapet du startet med.</li>'+
+'<li><b>Fra runde 3</b> justeres handicapet etter Stableford-poengene dine:</li></ul>'+
+'<div class="pts" style="grid-template-columns:repeat(3,1fr)"><div><strong>Over 36</strong>ned 0,2 per poeng</div><div><strong>32–36</strong>ingen endring</div><div><strong>Under 32</strong>opp 0,1 per poeng under 36</div></div>'+
+'<p style="margin-top:8px;color:var(--muted);font-size:12.5px">Eksempel: 40 poeng → handicap ned 0,8. 28 poeng → handicap opp 0,8. Ditt handicap står ved navnet ditt under Deltakere.</p>')+
+box('Praktisk',
+'<ul><li>Bruk samme navn i GSPro som i JGL-Tour.</li><li>La scorekortet stå oppe ca. 15 sekunder etter runden – da registreres det automatisk.</li><li>Ett kort per spiller per runde.</li></ul>')}
 function viewWeek(){if(!D.events.length)return '<p class="sub">Serien er ikke satt opp ennå.</p>';
 var w=curWeek(),ev=weekEvent(w),c=ctpOf(w),sp=weekSpan(w,ev);
 var hole=c.hole||(ev.ctp&&ev.ctp.hole)||null;
@@ -612,6 +642,7 @@ return '<div class="wk-p'+(ok?' done':'')+'"><div class="wk-av">'+esc(initials(p
 var ld=ldBest()[0];
 h+='<div class="wk-sec wk-anim d4">JGL Longest Drive<span>hele sesongen</span></div>'+
 '<div class="wk-ld wk-anim d4"><div>'+(ld?'<b>'+esc(player(ld.pid).name)+'</b><div class="wk-ps">'+esc(ld.date||'')+'</div>':'<span class="wk-soft">Ingen drives ennå – bli den første!</span>')+'</div>'+(ld?'<div class="v">'+ld.m+' m</div>':'')+'</div>';
+h+=rulesMobile();
 return h}
 
 var CTPS=null, ctpPid=null;
