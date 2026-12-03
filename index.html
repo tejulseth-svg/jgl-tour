@@ -925,7 +925,10 @@ format:draft.format||'stableford',pars:draft.pars.slice(),date:new Date().toISOS
 draft={open:false,pars:PARS.slice()};commit();return}
 if(a==='toggleev'){openEv=openEv===v?null:v;render();return}
 if(a==='cwprev'||a==='cwnext'){var cw0=cwSel==null?curWeek():cwSel;cwSel=Math.max(0,Math.min(totalWeeks()-1,cw0+(a==='cwnext'?1:-1)));render();return}
-if(a.indexOf('cw')===0){var wk=cwSel==null?curWeek():cwSel;D.ctpWeeks=D.ctpWeeks||{};var cc=D.ctpWeeks[wk]=D.ctpWeeks[wk]||{};
+if(a.indexOf('cw')===0){var wk=cwSel==null?curWeek():cwSel;
+var hasTries=(D.ctpTries||[]).some(function(x){return x.week===wk});
+if(hasTries&&(a==='cwwin'||a==='cwev'||a==='cwhole'||a==='cwdist')&&!confirm('Denne uka har allerede CTP-forsøk fra GSPro, og lederen settes automatisk.\nVil du likevel endre '+(a==='cwwin'?'vinneren':a==='cwdist'?'avstanden':a==='cwhole'?'hullet':'banen')+' for hånd?'))return;
+D.ctpWeeks=D.ctpWeeks||{};var cc=D.ctpWeeks[wk]=D.ctpWeeks[wk]||{};
 if(a==='cwev'){if(cc.eventId!==v){cc.eventId=v;cc.hole=null;cc.pid='';cc.dist=''}}
 if(a==='cwhole'){cc.hole=+v}
 if(a==='cwwin'){cc.pid=cc.pid===v?'':v}
