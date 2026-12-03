@@ -329,23 +329,29 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
 return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 
 /* ---------- Regnestykker ---------- */
-function strokesOnHole(ph,si){return Math.max(0,Math.floor(ph/18)+(si<=ph%18?1:0))}
+function strokesOnHole(ph,si){ph=Math.round(+ph||0);return Math.max(0,Math.floor(ph/18)+(si<=ph%18?1:0))}
 function gross(s){var t=0;for(var i=0;i<18;i++)t+=s[i]||0;return t}
 function played(s){var n=0;for(var i=0;i<18;i++)if(s[i]>0)n++;return n}
 function stbl(s,pars,ph,si){si=si||SI;var t=0;for(var i=0;i<18;i++){if(!s[i])continue;
 var np=pars[i]+strokesOnHole(ph,si[i]);t+=Math.max(0,2+(np-s[i]))}return t}
 
-function autoHcp(pid,fb){
-var ds=D.rounds.filter(function(r){return r.playerId===pid&&played(r.scores)===18})
-.sort(function(a,b){return b.ts-a.ts}).slice(0,8).map(function(r){
-var ev=D.events.find(function(e){return e.id===r.eventId});
-var par=ev?ev.pars.reduce(function(a,b){return a+b},0):72;return gross(r.scores)-par});
-if(ds.length<3)return fb;
-var best=ds.sort(function(a,b){return a-b}).slice(0,Math.min(4,ds.length));
-return Math.max(0,Math.round(best.reduce(function(a,b){return a+b},0)/best.length*0.93))}
-
-function hcpFmt(x){x=Math.round((+x||0)*10)/10;return String(x).replace('.',',')}
-function hcpOf(p){return p.auto?autoHcp(p.id,p.hcp):p.hcp}
+/* Handicap (Auto): runde 1 og 2 spilles med handicapet du har satt.
+   Fra runde 3 justeres det etter Stableford-poengene fra hver runde spilleren har levert (EGA-modell):
+   over 36 poeng -> ned (0,1-0,5 per poeng etter handicapnivå), under bufferen -> opp 0,1 (0,2 over 26,4). */
+function evIdx(ev){if(!ev)return 0;var m=String(ev.name||'').match(/(\d+)/);if(m)return +m[1]-1;
+var l=D.events.slice().sort(function(a,b){return String(a.date||'')<String(b.date||'')?-1:1});return Math.max(0,l.indexOf(ev))}
+function hcpAdj(h,pts){var f,buf,up;
+if(h<=4.4){f=.1;buf=35;up=.1}else if(h<=11.4){f=.2;buf=34;up=.1}else if(h<=18.4){f=.3;buf=33;up=.1}else if(h<=26.4){f=.4;buf=32;up=.1}else{f=.5;buf=31;up=.2}
+if(pts>36)h-=(pts-36)*f;else if(pts<buf)h+=up;
+return Math.min(54,Math.max(0,Math.round(h*10)/10))}
+function hcpHist(p,uptoIdx){var h=+p.hcp||0,log=[];
+if(!p.auto||uptoIdx<2)return {h:h,log:log};
+D.rounds.filter(function(r){return r.playerId===p.id&&played(r.scores)===18}).map(function(r){var ev=D.events.find(function(e){return e.id===r.eventId});return {r:r,ev:ev,i:evIdx(ev)}})
+.filter(function(x){return x.ev&&x.i<uptoIdx}).sort(function(a,b){return a.i-b.i}).forEach(function(x){
+var pts=stbl(x.r.scores,x.ev.pars,x.r.hcpAtPlay!=null?x.r.hcpAtPlay:p.hcp,x.ev.si),nh=hcpAdj(h,pts);log.push({ev:x.ev.name,pts:pts,fra:h,til:nh});h=nh});
+return {h:h,log:log}}
+function hcpFor(p,ev){return hcpHist(p,evIdx(ev)).h}
+function hcpOf(p){if(!p.auto)return p.hcp;var ev=entry&&entry.eventId?D.events.find(function(e){return e.id===entry.eventId}):weekEvent(curWeek());return hcpFor(p,ev)}
 function player(id){return D.players.find(function(p){return p.id===id})}
 
 function evStandings(ev){
@@ -733,13 +739,13 @@ h+=D.players.map(function(p){
 var live=hcpOf(p);
 var n=D.rounds.filter(function(r){return r.playerId===p.id&&played(r.scores)===18}).length;
 return '<div class="card prow"><div><button class="name" data-act="pname" data-v="'+p.id+'" title="Trykk for å endre navn" style="background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;text-align:left">'+esc(p.name)+' <span style="opacity:.45;font-size:.8em">✎</span></button>'+
-'<div class="sub">'+n+' runder · handicap '+hcpFmt(live)+(p.auto?' (beregnet)':' (fast)')+'</div></div>'+
+'<div class="sub">'+n+' runder · handicap '+hcpFmt(live)+(p.auto?(live!=p.hcp?' (start '+hcpFmt(p.hcp)+', justert etter Stableford)':' (auto)'):' (fast)')+'</div></div>'+
 '<div class="pactions"><button class="toggle'+(p.auto?' on':'')+'" data-act="ptog" data-v="'+p.id+'">'+
 (p.auto?'Auto':'Fast')+'</button>'+
 '<div class="hcpset"><button class="tiny" data-act="phcp" data-v="'+p.id+'" data-d="-1">-</button>'+
 '<button class="hcpval tiny" data-act="phcpset" data-v="'+p.id+'" title="Trykk for å skrive inn">'+hcpFmt(p.hcp)+'</button><button class="tiny" data-act="phcp" data-v="'+p.id+'" data-d="1">+</button></div>'+
 '<button class="tiny danger" data-act="delp" data-v="'+p.id+'">Fjern</button></div></div>'}).join('');
-return h+'<p class="foot">Auto-handicap regnes av de fire beste av dine siste atte 18-hullsrunder, ganget med 0,93. Under tre runder brukes tallet du satte selv.</p>'}
+return h+'<p class="foot">Auto: runde 1 og 2 spilles med handicapet som er satt her. Fra runde 3 justeres det etter Stableford-poengene fra hver runde: over 36 poeng går handicapet ned (0,1–0,5 per poeng etter nivå), under 32–35 poeng går det opp 0,1 (0,2 over hcp 26,4). Fast: tallet her gjelder hele sesongen.</p>'}
 
 function viewRyder(){
 var r=D.ryder;
