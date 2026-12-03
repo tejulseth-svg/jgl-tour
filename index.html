@@ -350,6 +350,7 @@ D.rounds.filter(function(r){return r.playerId===p.id&&played(r.scores)===18}).ma
 .filter(function(x){return x.ev&&x.i<uptoIdx}).sort(function(a,b){return a.i-b.i}).forEach(function(x){
 var pts=stbl(x.r.scores,x.ev.pars,x.r.hcpAtPlay!=null?x.r.hcpAtPlay:p.hcp,x.ev.si),nh=hcpAdj(h,pts);log.push({ev:x.ev.name,pts:pts,fra:h,til:nh});h=nh});
 return {h:h,log:log}}
+function hcpFmt(x){x=Math.round((+x||0)*10)/10;return String(x).replace('.',',')}
 function hcpFor(p,ev){return hcpHist(p,evIdx(ev)).h}
 function hcpOf(p){if(!p.auto)return p.hcp;var ev=entry&&entry.eventId?D.events.find(function(e){return e.id===entry.eventId}):weekEvent(curWeek());return hcpFor(p,ev)}
 function player(id){return D.players.find(function(p){return p.id===id})}
