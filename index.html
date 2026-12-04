@@ -620,6 +620,19 @@ function qrSide(){if(RO)return '';
 return '<div class="qrbox"><div class="qrimg">'+QR_SVG+'</div><div><div class="wk-eb">Følg JGL-Tour på mobilen</div>'+
 '<div style="font-size:15px;margin-top:6px;line-height:1.4">Skann koden med kameraet: ukens runde, CTP, tabell og regler.</div>'+
 '<div class="sub" style="margin-top:6px;font-size:12px">tejulseth-svg.github.io/jgl-tour</div></div></div>'}
+
+/* CTP-liste: beste slag per spiller denne uka + tidligere ukers vinnere */
+function ctpListHtml(w){var tr=(D.ctpTries||[]).filter(function(x){return x.week===w});
+var best={},used={};tr.forEach(function(x){used[x.pid]=(used[x.pid]||0)+(x.n||1);if(best[x.pid]==null||x.m<best[x.pid])best[x.pid]=x.m});
+var max=+(D.ctpShots||3);
+var rows=Object.keys(best).map(function(pid){return {pid:pid,m:best[pid],n:used[pid]}}).sort(function(a,b){return a.m-b.m});
+var h='<div class="wk-sec wk-anim d2">CTP denne uka<span>'+rows.length+' har slått</span></div>';
+h+=rows.length?'<div class="wk-top wk-anim d2">'+rows.map(function(r,i){var p=player(r.pid);
+return '<div class="r"><span class="pos">'+(i+1)+'</span><span class="nm">'+(p?esc(p.name):'?')+'<span class="wk-ps" style="display:block;font-weight:400">'+Math.min(r.n,max)+' av '+max+' forsøk</span></span><span class="pt">'+String(r.m).replace('.',',')+' m</span></div>'}).join('')+'</div>'
+:'<div class="wk-ld wk-anim d2"><span class="wk-soft">Ingen har slått på CTP-hullet ennå denne uka.</span></div>';
+var past=[];for(var k=0;k<w;k++){var c=ctpOf(k);if(c.pid&&player(c.pid))past.push({k:k,c:c})}
+if(past.length)h+='<div class="wk-ps" style="margin-top:8px">Tidligere vinnere: '+past.map(function(x){return 'Uke '+(x.k+1)+' '+esc(player(x.c.pid).name)+(x.c.dist?' ('+String(x.c.dist).replace('.',',')+' m)':'')}).join(' · ')+'</div>';
+return h}
 function viewWeek(){if(!D.events.length)return '<p class="sub">Serien er ikke satt opp ennå.</p>';
 var w=curWeek(),ev=weekEvent(w),c=ctpOf(w),sp=weekSpan(w,ev);
 var hole=c.hole||(ev.ctp&&ev.ctp.hole)||null;
@@ -642,6 +655,7 @@ if(hole){var hp=ev.pars&&ev.pars[hole-1];
 h+='<div class="wk-ctp wk-anim d2"><div class="wk-flag"><div class="n">'+hole+'</div><div class="l">HULL</div></div><div>'+
 '<div class="wk-eb">Ukens closest to pin</div><div style="font-size:16px;margin-top:4px">Hull <b>'+hole+'</b> på '+esc(course)+(hp?' · par '+hp:'')+'</div>'+
 '<div class="wk-ps" style="margin-top:4px">'+(c.pid&&player(c.pid)?'Leder: <b style="color:var(--text)">'+esc(player(c.pid).name)+'</b>'+(c.dist?' · '+c.dist+' m':''):'Nærmest hullet får '+ctpPts()+' bonuspoeng')+'</div></div></div>'}
+h+=ctpListHtml(w);
 var sl=seasonList();
 h+='<div class="wk-sec wk-anim d3">Sesongtabell<span>topp 5</span></div>'+
 (sl.length?'<div class="wk-top wk-anim d3">'+sl.slice(0,5).map(function(t,i){
