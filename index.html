@@ -621,15 +621,17 @@ return '<div class="qrbox"><div class="qrimg">'+QR_SVG+'</div><div><div class="w
 '<div style="font-size:15px;margin-top:6px;line-height:1.4">Skann koden med kameraet: ukens runde, CTP, tabell og regler.</div>'+
 '<div class="sub" style="margin-top:6px;font-size:12px">tejulseth-svg.github.io/jgl-tour</div></div></div>'}
 
-/* CTP-liste: beste slag per spiller denne uka + tidligere ukers vinnere */
-function ctpListHtml(w){var tr=(D.ctpTries||[]).filter(function(x){return x.week===w});
+function ctpTable(w){var tr=(D.ctpTries||[]).filter(function(x){return x.week===w});
 var best={},used={};tr.forEach(function(x){used[x.pid]=(used[x.pid]||0)+(x.n||1);if(best[x.pid]==null||x.m<best[x.pid])best[x.pid]=x.m});
 var max=+(D.ctpShots||3);
 var rows=Object.keys(best).map(function(pid){return {pid:pid,m:best[pid],n:used[pid]}}).sort(function(a,b){return a.m-b.m});
-var h='<div class="wk-sec wk-anim d2">CTP denne uka<span>'+rows.length+' har slått</span></div>';
-h+=rows.length?'<div class="wk-top wk-anim d2">'+rows.map(function(r,i){var p=player(r.pid);
+return rows.length?'<div class="wk-top wk-anim d2">'+rows.map(function(r,i){var p=player(r.pid);
 return '<div class="r"><span class="pos">'+(i+1)+'</span><span class="nm">'+(p?esc(p.name):'?')+'<span class="wk-ps" style="display:block;font-weight:400">'+Math.min(r.n,max)+' av '+max+' forsøk</span></span><span class="pt">'+String(r.m).replace('.',',')+' m</span></div>'}).join('')+'</div>'
-:'<div class="wk-ld wk-anim d2"><span class="wk-soft">Ingen har slått på CTP-hullet ennå denne uka.</span></div>';
+:'<div class="wk-ld wk-anim d2"><span class="wk-soft">Ingen har slått på CTP-hullet '+(w===curWeek()?'ennå denne uka':'denne uka')+'.</span></div>'}
+/* CTP-liste: beste slag per spiller denne uka + tidligere ukers vinnere */
+function ctpListHtml(w){var tr=(D.ctpTries||[]).filter(function(x){return x.week===w});
+var best={},used={};tr.forEach(function(x){used[x.pid]=(used[x.pid]||0)+(x.n||1);if(best[x.pid]==null||x.m<best[x.pid])best[x.pid]=x.m});
+var h='<div class="wk-sec wk-anim d2">CTP denne uka<span>'+Object.keys(best).length+' har slått</span></div>'+ctpTable(w);
 var past=[];for(var k=0;k<w;k++){var c=ctpOf(k);if(c.pid&&player(c.pid))past.push({k:k,c:c})}
 if(past.length)h+='<div class="wk-ps" style="margin-top:8px">Tidligere vinnere: '+past.map(function(x){return 'Uke '+(x.k+1)+' '+esc(player(x.c.pid).name)+(x.c.dist?' ('+String(x.c.dist).replace('.',',')+' m)':'')}).join(' · ')+'</div>';
 return h}
@@ -703,9 +705,8 @@ return '<button class="chip'+(c.pid===p.id?' on':'')+'" data-act="cwwin" data-v=
 '<div class="addrow adm"><input class="in narrow" id="cw-dist" inputmode="decimal" placeholder="m" value="'+(c.dist||'')+'"><button class="ghost" data-act="cwdist">Lagre avstand (m)</button></div>':'')+
 (c.hole&&w===curWeek()?'<label class="lab adm" style="margin-top:14px">Automatisk fra GSPro – velg spilleren som skal slå</label><div class="chips adm">'+D.players.map(function(p){
 return '<button class="chip'+(ctpPid===p.id?' on':'')+'" data-act="ctpp" data-v="'+p.id+'">'+esc(p.name)+'</button>'}).join('')+'</div>'+
-'<div class="adm" id="ctplive" style="margin:10px 0">'+ctpLiveHtml()+'</div>'+
-(function(){var tr=(D.ctpTries||[]).filter(function(x){return x.week===w}).sort(function(a,b){return a.m-b.m});
-return tr.length?'<div class="mini adm">'+tr.slice(0,8).map(function(x,i){var p=player(x.pid);return '<div class="mrow"><span class="mname">'+(i+1)+'. '+(p?esc(p.name):'?')+' · '+x.m+' m</span></div>'}).join('')+'</div>':''})():'')+
+'<div class="adm" id="ctplive" style="margin:10px 0">'+ctpLiveHtml()+'</div>':'')+
+'<label class="lab" style="margin-top:14px">Resultater '+weekLabel(w).toLowerCase()+'</label>'+ctpTable(w)+
 '</div>';
 var past=Object.keys(D.ctpWeeks||{}).map(Number).filter(function(k){return ctpOf(k).pid}).sort(function(a,b){return b-a});
 if(past.length)h+='<div class="lab" style="margin:14px 0 6px">Tidligere uker</div><div class="mini" style="margin-bottom:14px">'+past.map(function(k){
