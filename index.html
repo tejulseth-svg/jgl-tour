@@ -448,7 +448,7 @@ if(tab==='ryder')tab=w?'runder':'tabell'; /* Ryder Cup spilles i egen tavle */
 var nav=tabs.map(function(t){return '<button class="nav-btn'+(tab===t[0]?' on':'')+
 '" data-act="tab" data-v="'+t[0]+'">'+t[1]+'</button>'}).join('');
 
-var main=tab==='uka'?viewWeek():tab==='tabell'?viewStandings():tab==='runder'?viewEvents():tab==='bonus'?viewBonus():tab==='kvalik'?head('Kvalifisert','')+viewKvalik():
+var main=tab==='uka'?(RO?'':'<div class="card adm cardlive" style="padding:12px 14px;margin-bottom:14px">'+cardHtml()+'</div>')+viewWeek():tab==='tabell'?viewStandings():tab==='runder'?viewEvents():tab==='bonus'?viewBonus():tab==='kvalik'?head('Kvalifisert','')+viewKvalik():
 tab==='spillere'?viewPlayers():viewRyder();
 
 var html='<div class="shell"><div class="rail">'+
@@ -727,16 +727,24 @@ return h}
 
 var CARD=null;
 function cardHtml(){var c=CARD;if(!c)return '';
-return '<div class="lab" style="color:var(--brass)">Automatisk scoreføring fra GSPro</div>'+
+var wk=c.week?esc(c.week.name)+' · '+esc(String(c.week.course||'').replace(/\s*\(.*\)\s*$/,'')):'ukens runde';
+var arm=c.armed?'<div style="background:rgba(134,197,181,.15);border:1px solid #86C5B5;border-radius:10px;padding:10px 12px;margin:6px 0 10px">'+
+'<div style="font-weight:700;color:#86C5B5">● Registrering aktiv – '+wk+'</div>'+
+'<div class="sub" style="margin:4px 0 8px">Scorekortet lagres automatisk når runden er ferdig. Slår seg av etter lagring.</div>'+
+'<button class="ghost" data-act="carddisarm">Avbryt registrering</button></div>':
+'<button class="cta" data-act="cardarm" style="margin:6px 0 10px">▶ Start turneringsrunde ('+wk+')</button>'+
+'<div class="sub" style="margin:-4px 0 8px">Uten dette lagres ingenting – spill fritt så mye du vil.</div>';
+return '<div class="lab" style="color:var(--brass)">Automatisk scoreføring fra GSPro</div>'+arm+
 '<div class="sub" style="margin:4px 0 6px">'+esc(c.error||c.status||'')+'</div>'+
-(c.log&&c.log.length?'<div class="mini">'+c.log.slice(0,5).map(function(x){return '<div class="mrow"><span class="mname">'+esc(x.msg)+' <em class="part">'+esc(x.t)+'</em></span></div>'}).join('')+'</div>':
+(c.log&&c.log.length?'<div class="mini">'+c.log.slice(0,4).map(function(x){return '<div class="mrow"><span class="mname">'+esc(x.msg)+' <em class="part">'+esc(x.t)+'</em></span></div>'}).join('')+'</div>':
 '<div class="sub">Når scorekortet vises i GSPro etter runden, lagres kortene automatisk.</div>')+
 (c.log&&c.log.length?'<button class="ghost" data-act="cardretry" style="margin-top:8px">Les siste scorekort på nytt</button>':'')}
-function cardPoll(){if(RO||tab!=='runder')return;fetch('/api/card/status').then(function(r){return r.json()}).then(function(j){CARD=j;var el=document.getElementById('cardlive');if(el)el.innerHTML=cardHtml()}).catch(function(){})}
+function cardPoll(){if(RO||(tab!=='runder'&&tab!=='uka'))return;fetch('/api/card/status').then(function(r){return r.json()}).then(function(j){CARD=j;[].forEach.call(document.querySelectorAll('.cardlive'),function(el){el.innerHTML=cardHtml()})}).catch(function(){})}
+function cardArm(on){fetch('/api/card/arm',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({on:on})}).then(function(r){return r.json()}).then(function(j){CARD=j;[].forEach.call(document.querySelectorAll('.cardlive'),function(el){el.innerHTML=cardHtml()})})}
 setInterval(cardPoll,5000);
 function viewEvents(){
 var h=head('Runder',D.events.length+' opprettet');
-h+='<div class="card adm" id="cardlive" style="padding:12px 14px;margin-bottom:14px">'+cardHtml()+'</div>';
+h+='<div class="card adm cardlive" style="padding:12px 14px;margin-bottom:14px">'+cardHtml()+'</div>';
 if(!RO)h+=rulesHtml();
 if(!draft.open)h+='<button class="cta" data-act="newev">Opprett runde</button>';
 else{
@@ -993,6 +1001,8 @@ if(a==='cwwin'){cc.pid=cc.pid===v?'':v}
 if(a==='cwdist'){var dd=document.getElementById('cw-dist');cc.dist=dd?String(dd.value).replace(',','.').trim():''}
 commit();return}
 if(a==='ldp'){ldPid=ldPid===v?null:v;render();return}
+if(a==='cardarm'){cardArm(true);return}
+if(a==='carddisarm'){cardArm(false);return}
 if(a==='cardretry'){fetch('/api/card/retry',{method:'POST'}).then(function(r){return r.json()}).then(function(){cardPoll();setTimeout(function(){fetch('/api/data').then(function(r){return r.json()}).then(function(d){D=d;myRev=D.rev||0;render()})},800)});return}
 if(a==='ctpp'){ctpPid=ctpPid===v?null:v;render();return}
 if(a==='ctpstart'){if(ctpPid)ctpPost('/api/ctp/start',{pid:ctpPid});return}
