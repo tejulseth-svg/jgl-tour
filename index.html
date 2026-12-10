@@ -336,6 +336,14 @@ var PARS=[4,4,3,5,4,4,3,4,5,4,3,5,4,4,3,4,5,4];
 var SI=[7,3,15,11,1,13,17,5,9,8,16,4,10,2,14,18,6,12];
 var SEASON=[100,70,55,45,38,32,27,23,20,18,16,14,12,10,9,8,7,6,5,4];
 function ctpPts(){return D&&D.ctpPoints!=null?D.ctpPoints:25}
+/* CTP-poeng: 1. plass 25. Fra runde 3 (uke 3) også 2. plass 10 og 3. plass 5 */
+var CTP_FROM=2;
+function ctpPlacePts(w,i){if(i===0)return ctpPts();if(+w<CTP_FROM)return 0;return [0,10,5][i]||0}
+function ctpPlaces(w){w=+w;var c=(D.ctpWeeks||{})[w]||{},best={};
+(D.ctpTries||[]).forEach(function(x){if(x.week===w&&(best[x.pid]==null||x.m<best[x.pid]))best[x.pid]=x.m});
+var l=Object.keys(best).sort(function(a,b){return best[a]-best[b]});
+if(c.pid){l=l.filter(function(x){return x!==c.pid});l.unshift(c.pid)}
+return l.slice(0,3)}
 
 var D=null, tab=window.JGL_RO?'uka':'tabell', status='klar', openEv=null;
 var entry=null, hole=0, mOpen=null, mHole=0;
@@ -515,7 +523,8 @@ var t=tot[r.p.id];if(!t)return;
 t.pts+=SEASON[i]!=null?SEASON[i]:3;t.starts++;if(i===0)t.wins++;
 if(t.best===null||r.toPar<t.best)t.best=r.toPar});
 });
-var cw=D.ctpWeeks||{};Object.keys(cw).forEach(function(k){var c=cw[k];if(c&&c.pid&&tot[c.pid]){tot[c.pid].pts+=ctpPts();tot[c.pid].ctp++}});
+var wks={};Object.keys(D.ctpWeeks||{}).forEach(function(k){wks[+k]=1});(D.ctpTries||[]).forEach(function(x){wks[x.week]=1});
+Object.keys(wks).forEach(function(k){ctpPlaces(k).forEach(function(pid,i){var t=tot[pid],pp=ctpPlacePts(k,i);if(!t||!pp)return;t.pts+=pp;if(i===0)t.ctp++})});
 var list=Object.keys(tot).map(function(k){return tot[k]}).filter(function(t){return t.starts>0||t.ctp>0})
 .sort(function(a,b){return b.pts-a.pts||b.wins-a.wins});
 return list}
@@ -532,7 +541,7 @@ return '<div class="row'+(i===0?' lead':'')+'">'+
 (wk?' · <span class="weeks'+(weeksPlayed(t.p.id)<wk?' miss':'')+'">'+weeksPlayed(t.p.id)+' av '+wk+' uker</span>':'')+
 (t.best!==null?' · beste '+(t.best>0?'+':'')+t.best:'')+'</div></div>'+
 '<div class="pts">'+t.pts+'</div></div>'}).join('')+'</div>'+
-'<p class="foot">Poeng etter plassering: 100 / 70 / 55 / 45 / 38 og nedover. Ukens closest to pin gir '+ctpPts()+' ekstra poeng. Kun fullførte 18-hullsrunder teller. Kravet i serien er minst én 18-hullsrunde i uka fra '+fmtDate(D.start)+' til '+fmtDate(D.end)+'.</p>'}
+'<p class="foot">Poeng etter plassering: 100 / 70 / 55 / 45 / 38 og nedover. Ukens closest to pin: 1. plass '+ctpPts()+' poeng, fra runde 3 også 2. plass 10 og 3. plass 5 poeng. Kun fullførte 18-hullsrunder teller. Kravet i serien er minst én 18-hullsrunde i uka fra '+fmtDate(D.start)+' til '+fmtDate(D.end)+'.</p>'}
 
 /* ---------- Ukens closest to pin og Longest drive ---------- */
 var cwSel=null, ldPid=null;
@@ -592,7 +601,7 @@ return '<div class="rules adm"><div class="wk-eb">JGL-Tour · vinterserien</div>
 '<div class="rb"><b>2 · Plassering gir sesongpoeng</b><p>Alle på runden rangeres etter Stableford-poeng. Plasseringen gir poeng i sesongtabellen:</p>'+
 '<div class="pts">'+SEASON.slice(0,10).map(function(v,i){return '<div><strong>'+v+'</strong>'+pl[i]+'</div>'}).join('')+'</div>'+
 '<p style="color:var(--muted);font-size:12.5px">Deretter '+SEASON.slice(10).join(' / ')+', og 3 poeng for alle andre som fullfører.</p></div>'+
-'<div class="rb"><b>3 · Bonus</b><p><b>Ukens closest to pin:</b> nærmest hullet på ukens par 3 gir <b>'+ctpPts()+' ekstra poeng</b>.</p>'+
+'<div class="rb"><b>3 · Bonus</b><p><b>Ukens closest to pin:</b> nærmest hullet på ukens par 3 gir <b>'+ctpPts()+' ekstra poeng</b>. Fra runde 3 får også <b>2. plass 10</b> og <b>3. plass 5 poeng</b>.</p>'+
 '<p><b>JGL Longest Drive:</b> 8 driverslag per økt på rangen, så mange økter du vil. Lengste slag hele sesongen vinner – gir ikke tabellpoeng.</p></div>'+
 '<div class="rb"><b>4 · Handicap</b><p><b>Runde 1 og 2:</b> du spiller med handicapet du startet med.</p><p><b>Fra runde 3</b> justeres det etter Stableford-poengene dine:</p>'+
 '<div class="pts" style="grid-template-columns:repeat(3,1fr)"><div><strong>&gt;36</strong>ned 0,2 / poeng</div><div><strong>32–36</strong>ingen endring</div><div><strong>&lt;32</strong>opp 0,1 / poeng under 36</div></div></div>'+
@@ -606,7 +615,7 @@ box('Slik får du poeng',
 '<h4>Ukens runde</h4><p>Spill én 18-hullsrunde på ukens bane når det passer deg. Spilleform er <b>Stableford med handicap</b>: par = 2 poeng, birdie = 3, bogey = 1.</p>'+
 '<h4>Sesongpoeng etter plassering</h4><div class="pts">'+SEASON.slice(0,10).map(function(v,i){return '<div><strong>'+v+'</strong>'+pl[i]+'</div>'}).join('')+'</div>'+
 '<p style="margin-top:6px;color:var(--muted);font-size:12.5px">Deretter '+SEASON.slice(10,14).join(' / ')+' … og 3 poeng til alle som fullfører.</p>'+
-'<h4>Ukens closest to pin</h4><p>3 forsøk på ukens par 3-hull. Nærmest hullet får <b>'+ctpPts()+' ekstra poeng</b>.</p>'+
+'<h4>Ukens closest to pin</h4><p>3 forsøk på ukens par 3-hull. Nærmest hullet får <b>'+ctpPts()+' ekstra poeng</b>. Fra runde 3: <b>2. plass 10</b> og <b>3. plass 5 poeng</b>.</p>'+
 '<h4>JGL Longest Drive</h4><p>8 driverslag per økt på rangen. Lengste slag i hele sesongen vinner.</p>')+
 box('Handicap',
 '<ul><li><b>Runde 1 og 2:</b> du spiller med handicapet du startet med.</li>'+
@@ -626,7 +635,8 @@ var best={},used={};tr.forEach(function(x){used[x.pid]=(used[x.pid]||0)+(x.n||1)
 var max=+(D.ctpShots||3);
 var rows=Object.keys(best).map(function(pid){return {pid:pid,m:best[pid],n:used[pid]}}).sort(function(a,b){return a.m-b.m});
 return rows.length?'<div class="wk-top wk-anim d2">'+rows.map(function(r,i){var p=player(r.pid);
-return '<div class="r"><span class="pos">'+(i+1)+'</span><span class="nm">'+(p?esc(p.name):'?')+'<span class="wk-ps" style="display:block;font-weight:400">'+Math.min(r.n,max)+' av '+max+' forsøk</span></span><span class="pt">'+String(r.m).replace('.',',')+' m</span></div>'}).join('')+'</div>'
+var pl=ctpPlaces(w).indexOf(r.pid),pp=pl>-1?ctpPlacePts(w,pl):0;
+return '<div class="r"><span class="pos">'+(i+1)+'</span><span class="nm">'+(p?esc(p.name):'?')+'<span class="wk-ps" style="display:block;font-weight:400">'+Math.min(r.n,max)+' av '+max+' forsøk'+(pp?' · +'+pp+' p':'')+'</span></span><span class="pt">'+String(r.m).replace('.',',')+' m</span></div>'}).join('')+'</div>'
 :'<div class="wk-ld wk-anim d2"><span class="wk-soft">Ingen har slått på CTP-hullet '+(w===curWeek()?'ennå denne uka':'denne uka')+'.</span></div>'}
 /* CTP-liste: beste slag per spiller denne uka + tidligere ukers vinnere */
 function ctpListHtml(w){var tr=(D.ctpTries||[]).filter(function(x){return x.week===w});
@@ -656,7 +666,7 @@ h+='<div class="wk-chips wk-anim d2">'+parts.map(function(t){var m=t.split(':');
 if(hole){var hp=ev.pars&&ev.pars[hole-1];
 h+='<div class="wk-ctp wk-anim d2"><div class="wk-flag"><div class="n">'+hole+'</div><div class="l">HULL</div></div><div>'+
 '<div class="wk-eb">Ukens closest to pin</div><div style="font-size:16px;margin-top:4px">Hull <b>'+hole+'</b> på '+esc(course)+(hp?' · par '+hp:'')+'</div>'+
-'<div class="wk-ps" style="margin-top:4px">'+(c.pid&&player(c.pid)?'Leder: <b style="color:var(--text)">'+esc(player(c.pid).name)+'</b>'+(c.dist?' · '+c.dist+' m':''):'Nærmest hullet får '+ctpPts()+' bonuspoeng')+'</div></div></div>'}
+'<div class="wk-ps" style="margin-top:4px">'+(c.pid&&player(c.pid)?'Leder: <b style="color:var(--text)">'+esc(player(c.pid).name)+'</b>'+(c.dist?' · '+c.dist+' m':''):'Nærmest hullet får '+ctpPts()+' bonuspoeng'+(w>=CTP_FROM?' · 2. plass 10 · 3. plass 5':''))+'</div></div></div>'}
 h+=ctpListHtml(w);
 var sl=seasonList();
 h+='<div class="wk-sec wk-anim d3">Sesongtabell<span>topp 5</span></div>'+
@@ -692,7 +702,7 @@ if(was&&!j.active)fetch('/api/data').then(function(r){return r.json()}).then(fun
 setInterval(ctpPoll,1200);
 function ctpPost(u,b){fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})}).then(function(r){return r.json()}).then(function(j){if(j&&j.error)alert(j.error);if(j&&!j.error)CTPS=j;ctpPoll();setTimeout(function(){fetch('/api/data').then(function(r){return r.json()}).then(function(d){D=d;myRev=D.rev||0;render()})},400)})}
 function viewBonus(){var w=cwSel==null?curWeek():cwSel,c=ctpOf(w),ev=evById(c.eventId);
-var h=head('Ukens closest to pin','+'+ctpPts()+' poeng til vinneren')+
+var h=head('Ukens closest to pin','+'+ctpPts()+' til vinneren · fra runde 3: 10 og 5 til 2. og 3.')+
 '<div class="card" style="padding:14px 16px">'+
 '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">'+
 '<button class="chip" data-act="cwprev">‹</button><b>'+weekLabel(w)+'</b><button class="chip" data-act="cwnext">›</button></div>'+
