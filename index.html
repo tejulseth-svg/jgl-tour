@@ -687,12 +687,16 @@ return h}
 var CTPS=null, ctpPid=null;
 function ctpLiveHtml(){var st=CTPS;if(!st)return '<p class="sub">Kobler til GSPro …</p>';var h='';
 if(st.error)h+='<p class="sub" style="color:var(--rust)">'+esc(st.error)+'</p>';
-if(st.active){h+='<div class="card" style="padding:12px 14px;border-color:var(--brass)"><div class="lab" style="color:var(--brass)">CTP-økt pågår · slå på CTP-hullet i GSPro</div>'+
+if(st.active){h+='<div class="card" style="padding:12px 14px;border-color:var(--brass)"><div class="lab" style="color:var(--brass)">CTP-økt pågår'+(st.week!=null&&ctpOf(st.week).hole?' · '+esc(weekEvent(st.week).name)+' hull '+ctpOf(st.week).hole:'')+' · slå på CTP-hullet i GSPro</div>'+
 '<div style="font-size:22px;margin:6px 0"><b>'+esc(st.name)+'</b> · '+st.shots.length+'/'+st.max+' slag</div>'+
 (st.shots.length?'<div class="sub">'+st.shots.map(function(x,i){return (i+1)+': '+x.m+' m'}).join(' &nbsp; ')+'</div>':'<div class="sub">Venter på slaget …</div>')+
 (st.msg?'<div class="sub" style="color:var(--rust)">'+esc(st.msg)+'</div>':'')+
 '<div class="chips" style="margin-top:8px">'+(st.shots.length?'<button class="chip" data-act="ctpsave">Lagre beste nå</button>':'')+'<button class="chip" data-act="ctpcancel">Avbryt økt</button></div></div>'}
-else{h+='<button class="cta wide" data-act="ctpstart"'+(ctpPid?'':' disabled')+'>'+(ctpPid&&player(ctpPid)?'Start CTP-økt for '+esc(player(ctpPid).name)+' ('+st.max+' slag)':'Velg spiller for å starte CTP-økt')+'</button>';
+else{var cwk=curWeek(),cc=ctpOf(cwk),cev=weekEvent(cwk),cnm=function(e,c){return String((e&&e.course)||'').replace(/\s*\(.*\)\s*$/,'')+(c&&c.hole?' hull '+c.hole:'')};
+h+='<button class="cta wide" data-act="ctpstart" data-v="'+cwk+'"'+(ctpPid?'':' disabled')+'>'+(ctpPid&&player(ctpPid)?'Start CTP for '+esc(player(ctpPid).name)+' · '+esc(cnm(cev,cc)):'Velg spiller for å starte CTP-økt')+'</button>';
+if(ctpPid&&cwk>0){var pw=cwk-1,pev=weekEvent(pw),pc=ctpOf(pw),usedP=(D.ctpTries||[]).filter(function(x){return x.week===pw&&x.pid===ctpPid}).reduce(function(a,x){return a+(x.n||1)},0),
+doneP=D.rounds.some(function(r){return r.eventId===(pev&&pev.id)&&r.playerId===ctpPid&&played(r.scores)>=18&&Date.now()-(r.ts||0)>6*3600e3});
+if(pev&&pc.hole&&!doneP&&usedP<+(D.ctpShots||3))h+='<button class="ghost wide" data-act="ctpstart" data-v="'+pw+'" style="margin-top:8px">Spiller '+esc(pev.name)+' i etterkant? Start CTP '+esc(cnm(pev,pc))+'</button>'}
 if(st.saved)h+='<p class="sub" style="margin-top:6px">Sist: <b>'+esc(st.saved.name)+'</b> · '+st.saved.m+' m'+(st.saved.lead?' – <b style="color:var(--moss)">ny leder!</b>':' – ikke nærmere enn lederen')+'</p>'}
 return h}
 function ctpPoll(){if(RO||tab!=='bonus')return;
@@ -1015,7 +1019,7 @@ if(a==='cardarm'){cardArm(true);return}
 if(a==='carddisarm'){cardArm(false);return}
 if(a==='cardretry'){fetch('/api/card/retry',{method:'POST'}).then(function(r){return r.json()}).then(function(){cardPoll();setTimeout(function(){fetch('/api/data').then(function(r){return r.json()}).then(function(d){D=d;myRev=D.rev||0;render()})},800)});return}
 if(a==='ctpp'){ctpPid=ctpPid===v?null:v;render();return}
-if(a==='ctpstart'){if(ctpPid)ctpPost('/api/ctp/start',{pid:ctpPid});return}
+if(a==='ctpstart'){if(ctpPid)ctpPost('/api/ctp/start',{pid:ctpPid,week:+v});return}
 if(a==='ctpsave'){ctpPost('/api/ctp/stop',{save:true});return}
 if(a==='ctpcancel'){ctpPost('/api/ctp/stop',{save:false});return}
 if(a==='ldstart'){if(ldPid)ldPost('/api/ld/start',{pid:ldPid});return}
