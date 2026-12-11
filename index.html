@@ -705,15 +705,15 @@ var el=document.getElementById('ctplive');if(el)el.innerHTML=ctpLiveHtml();
 if(was&&!j.active)fetch('/api/data').then(function(r){return r.json()}).then(function(d){D=d;myRev=D.rev||0;render()})}).catch(function(){})}
 setInterval(ctpPoll,1200);
 function ctpPost(u,b){fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})}).then(function(r){return r.json()}).then(function(j){if(j&&j.error)alert(j.error);if(j&&!j.error)CTPS=j;ctpPoll();setTimeout(function(){fetch('/api/data').then(function(r){return r.json()}).then(function(d){D=d;myRev=D.rev||0;render()})},400)})}
-function viewBonus(){var w=cwSel==null?curWeek():cwSel,c=ctpOf(w),ev=evById(c.eventId);
+function viewBonus(){var w=cwSel==null?curWeek():cwSel,c=ctpOf(w),ev=evById(c.eventId),hasTr=(D.ctpTries||[]).some(function(x){return x.week===w});
 var h=head('Ukens closest to pin','+'+ctpPts()+' til vinneren · fra runde 3: 10 og 5 til 2. og 3.')+
 '<div class="card" style="padding:14px 16px">'+
 '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">'+
 '<button class="chip" data-act="cwprev">‹</button><b>'+weekLabel(w)+'</b><button class="chip" data-act="cwnext">›</button></div>'+
 '<div class="sub" style="margin:10px 0">'+ctpLine(c)+'</div>'+
-'<label class="lab adm">Bane denne uka</label><div class="chips">'+D.events.map(function(e){
-return '<button class="chip'+(c.eventId===e.id?' on':'')+'" data-act="cwev" data-v="'+e.id+'">'+esc(e.name)+' · '+esc(e.course)+'</button>'}).join('')+'</div>'+
-(ev?'<label class="lab adm">Par 3-hull</label><div class="chips">'+ev.pars.map(function(p,i){return p===3?'<button class="chip'+(c.hole===i+1?' on':'')+'" data-act="cwhole" data-v="'+(i+1)+'">Hull '+(i+1)+'</button>':''}).join('')+'</div>':'')+
+(hasTr?'<div class="sub adm" style="margin:-4px 0 8px">🔒 Bane, hull og vinner er låst fordi det er slått CTP denne uka.</div>':'<label class="lab adm">Bane denne uka</label><div class="chips">'+D.events.map(function(e){
+return '<button class="chip'+(c.eventId===e.id?' on':'')+'" data-act="cwev" data-v="'+e.id+'">'+esc(e.name)+' · '+esc(e.course)+'</button>'}).join('')+'</div>')+
+(ev&&!hasTr?'<label class="lab adm">Par 3-hull</label><div class="chips">'+ev.pars.map(function(p,i){return p===3?'<button class="chip'+(c.hole===i+1?' on':'')+'" data-act="cwhole" data-v="'+(i+1)+'">Hull '+(i+1)+'</button>':''}).join('')+'</div>':'')+
 (c.hole&&!(D.ctpTries||[]).some(function(x){return x.week===w})?'<label class="lab adm">Vinner (bare for manuell registrering)</label><div class="chips">'+D.players.map(function(p){
 return '<button class="chip'+(c.pid===p.id?' on':'')+'" data-act="cwwin" data-v="'+p.id+'">'+esc(p.name)+'</button>'}).join('')+'</div>'+
 '<div class="addrow adm"><input class="in narrow" id="cw-dist" inputmode="decimal" placeholder="m" value="'+(c.dist||'')+'"><button class="ghost" data-act="cwdist">Lagre avstand (m)</button></div>':'')+
