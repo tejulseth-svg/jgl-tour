@@ -692,9 +692,9 @@ if(st.active){h+='<div class="card" style="padding:12px 14px;border-color:var(--
 (st.shots.length?'<div class="sub">'+st.shots.map(function(x,i){return (i+1)+': '+x.m+' m'}).join(' &nbsp; ')+'</div>':'<div class="sub">Venter på slaget …</div>')+
 (st.msg?'<div class="sub" style="color:var(--rust)">'+esc(st.msg)+'</div>':'')+
 '<div class="chips" style="margin-top:8px">'+(st.shots.length?'<button class="chip" data-act="ctpsave">Lagre beste nå</button>':'')+'<button class="chip" data-act="ctpcancel">Avbryt økt</button></div></div>'}
-else{var cwk=curWeek(),cc=ctpOf(cwk),cev=weekEvent(cwk),cnm=function(e,c){return String((e&&e.course)||'').replace(/\s*\(.*\)\s*$/,'')+(c&&c.hole?' hull '+c.hole:'')};
+else{var cwk=cwSel==null?curWeek():Math.min(cwSel,curWeek()),cc=ctpOf(cwk),cev=weekEvent(cwk),cnm=function(e,c){return String((e&&e.course)||'').replace(/\s*\(.*\)\s*$/,'')+(c&&c.hole?' hull '+c.hole:'')};
 h+='<button class="cta wide" data-act="ctpstart" data-v="'+cwk+'"'+(ctpPid?'':' disabled')+'>'+(ctpPid&&player(ctpPid)?'Start CTP for '+esc(player(ctpPid).name)+' · '+esc(cnm(cev,cc)):'Velg spiller for å starte CTP-økt')+'</button>';
-if(ctpPid&&cwk>0){var pw=cwk-1,pev=weekEvent(pw),pc=ctpOf(pw),usedP=(D.ctpTries||[]).filter(function(x){return x.week===pw&&x.pid===ctpPid}).reduce(function(a,x){return a+(x.n||1)},0),
+if(false){var pw=cwk-1,pev=weekEvent(pw),pc=ctpOf(pw),usedP=(D.ctpTries||[]).filter(function(x){return x.week===pw&&x.pid===ctpPid}).reduce(function(a,x){return a+(x.n||1)},0),
 doneP=D.rounds.some(function(r){return r.eventId===(pev&&pev.id)&&r.playerId===ctpPid&&played(r.scores)>=18&&Date.now()-(r.ts||0)>6*3600e3});
 if(pev&&pc.hole&&!doneP&&usedP<+(D.ctpShots||3))h+='<button class="ghost wide" data-act="ctpstart" data-v="'+pw+'" style="margin-top:8px">Spiller '+esc(pev.name)+' i etterkant? Start CTP '+esc(cnm(pev,pc))+'</button>'}
 if(st.saved)h+='<p class="sub" style="margin-top:6px">Sist: <b>'+esc(st.saved.name)+'</b> · '+st.saved.m+' m'+(st.saved.lead?' – <b style="color:var(--moss)">ny leder!</b>':' – ikke nærmere enn lederen')+'</p>'}
@@ -714,10 +714,10 @@ var h=head('Ukens closest to pin','+'+ctpPts()+' til vinneren · fra runde 3: 10
 '<label class="lab adm">Bane denne uka</label><div class="chips">'+D.events.map(function(e){
 return '<button class="chip'+(c.eventId===e.id?' on':'')+'" data-act="cwev" data-v="'+e.id+'">'+esc(e.name)+' · '+esc(e.course)+'</button>'}).join('')+'</div>'+
 (ev?'<label class="lab adm">Par 3-hull</label><div class="chips">'+ev.pars.map(function(p,i){return p===3?'<button class="chip'+(c.hole===i+1?' on':'')+'" data-act="cwhole" data-v="'+(i+1)+'">Hull '+(i+1)+'</button>':''}).join('')+'</div>':'')+
-(c.hole?'<label class="lab adm">Vinner</label><div class="chips">'+D.players.map(function(p){
+(c.hole&&!(D.ctpTries||[]).some(function(x){return x.week===w})?'<label class="lab adm">Vinner (bare for manuell registrering)</label><div class="chips">'+D.players.map(function(p){
 return '<button class="chip'+(c.pid===p.id?' on':'')+'" data-act="cwwin" data-v="'+p.id+'">'+esc(p.name)+'</button>'}).join('')+'</div>'+
 '<div class="addrow adm"><input class="in narrow" id="cw-dist" inputmode="decimal" placeholder="m" value="'+(c.dist||'')+'"><button class="ghost" data-act="cwdist">Lagre avstand (m)</button></div>':'')+
-(c.hole&&w===curWeek()?'<label class="lab adm" style="margin-top:14px">Automatisk fra GSPro – velg spilleren som skal slå</label><div class="chips adm">'+D.players.map(function(p){
+(c.hole&&w<=curWeek()?'<label class="lab adm" style="margin-top:14px">'+(w<curWeek()?'Etterregistrering '+weekLabel(w)+' – velg spilleren som skal slå':'Automatisk fra GSPro – velg spilleren som skal slå')+'</label><div class="chips adm">'+D.players.map(function(p){
 return '<button class="chip'+(ctpPid===p.id?' on':'')+'" data-act="ctpp" data-v="'+p.id+'">'+esc(p.name)+'</button>'}).join('')+'</div>'+
 '<div class="adm" id="ctplive" style="margin:10px 0">'+ctpLiveHtml()+'</div>':'')+
 '<label class="lab" style="margin-top:14px">Resultater '+weekLabel(w).toLowerCase()+'</label>'+ctpTable(w)+
@@ -741,12 +741,17 @@ return h}
 
 var CARD=null;
 function cardHtml(){var c=CARD;if(!c)return '';
-var wk=c.week?esc(c.week.name)+' · '+esc(String(c.week.course||'').replace(/\s*\(.*\)\s*$/,'')):'ukens runde';
+var cn=function(x){return esc(x.name)+' · '+esc(String(x.course||'').replace(/\s*\(.*\)\s*$/,''))};
+var ws=c.weeks||[],cur=c.cur!=null?c.cur:0;if(CARDW==null||CARDW>cur)CARDW=cur;
+var sel=ws.find(function(x){return x.w===CARDW})||c.week;
+var wk=sel?cn(sel):'ukens runde';
+var chips=ws.length>1?'<div class="lab" style="margin-top:6px">Hvilken runde skal spilles?</div><div class="chips" style="margin:4px 0 6px">'+ws.slice().reverse().map(function(x){
+return '<button class="chip'+(x.w===CARDW?' on':'')+'" data-act="cardw" data-v="'+x.w+'">Uke '+(x.w+1)+' · '+cn(x)+(x.w===cur?' (denne uka)':' (etterslep)')+'</button>'}).join('')+'</div>':'';
 var arm=c.armed?'<div style="background:rgba(134,197,181,.15);border:1px solid #86C5B5;border-radius:10px;padding:10px 12px;margin:6px 0 10px">'+
-'<div style="font-weight:700;color:#86C5B5">● Registrering aktiv – '+wk+'</div>'+
+'<div style="font-weight:700;color:#86C5B5">● Registrering aktiv – '+(c.armed.event?esc(c.armed.event)+' · '+esc(String(c.armed.course||'').replace(/\s*\(.*\)\s*$/,'')):wk)+(c.armed.week!=null&&c.armed.week<cur?' (etterslep)':'')+'</div>'+
 '<div class="sub" style="margin:4px 0 8px">Scorekortet lagres automatisk når runden er ferdig. Slår seg av etter lagring.</div>'+
 '<button class="ghost" data-act="carddisarm">Avbryt registrering</button></div>':
-'<button class="cta" data-act="cardarm" style="margin:6px 0 10px">▶ Start turneringsrunde ('+wk+')</button>'+
+chips+'<button class="cta" data-act="cardarm" style="margin:6px 0 10px">▶ Start turneringsrunde ('+wk+')</button>'+
 '<div class="sub" style="margin:-4px 0 8px">Uten dette lagres ingenting – spill fritt så mye du vil.</div>';
 return '<div class="lab" style="color:var(--brass)">Automatisk scoreføring fra GSPro</div>'+arm+
 '<div class="sub" style="margin:4px 0 6px">'+esc(c.error||c.status||'')+'</div>'+
@@ -754,7 +759,8 @@ return '<div class="lab" style="color:var(--brass)">Automatisk scoreføring fra 
 '<div class="sub">Når scorekortet vises i GSPro etter runden, lagres kortene automatisk.</div>')+
 (c.log&&c.log.length?'<button class="ghost" data-act="cardretry" style="margin-top:8px">Les siste scorekort på nytt</button>':'')}
 function cardPoll(){if(RO||(tab!=='runder'&&tab!=='uka'))return;fetch('/api/card/status').then(function(r){return r.json()}).then(function(j){CARD=j;[].forEach.call(document.querySelectorAll('.cardlive'),function(el){el.innerHTML=cardHtml()})}).catch(function(){})}
-function cardArm(on){fetch('/api/card/arm',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({on:on})}).then(function(r){return r.json()}).then(function(j){CARD=j;[].forEach.call(document.querySelectorAll('.cardlive'),function(el){el.innerHTML=cardHtml()})})}
+var CARDW=null;
+function cardArm(on){fetch('/api/card/arm',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({on:on,week:CARDW})}).then(function(r){return r.json()}).then(function(j){CARD=j;[].forEach.call(document.querySelectorAll('.cardlive'),function(el){el.innerHTML=cardHtml()})})}
 setInterval(cardPoll,5000);
 function viewEvents(){
 var h=head('Runder',D.events.length+' opprettet');
@@ -1016,6 +1022,7 @@ if(a==='cwdist'){var dd=document.getElementById('cw-dist');cc.dist=dd?String(dd.
 commit();return}
 if(a==='ldp'){ldPid=ldPid===v?null:v;render();return}
 if(a==='cardarm'){cardArm(true);return}
+if(a==='cardw'){CARDW=+v;[].forEach.call(document.querySelectorAll('.cardlive'),function(el){el.innerHTML=cardHtml()});return}
 if(a==='carddisarm'){cardArm(false);return}
 if(a==='cardretry'){fetch('/api/card/retry',{method:'POST'}).then(function(r){return r.json()}).then(function(){cardPoll();setTimeout(function(){fetch('/api/data').then(function(r){return r.json()}).then(function(d){D=d;myRev=D.rev||0;render()})},800)});return}
 if(a==='ctpp'){ctpPid=ctpPid===v?null:v;render();return}
