@@ -482,7 +482,9 @@ function weekIdx(ts){return Math.floor((ts-dayTs(D.start))/(7*DAY))}
 function weeksSoFar(){var s0=dayTs(D.start),e=dayTs(D.end)+DAY,now=Math.min(Date.now(),e);
 return now<s0?0:Math.min(weekIdx(now)+1,Math.ceil((e-s0)/(7*DAY)))}
 function weeksPlayed(pid){var s0=dayTs(D.start),e=dayTs(D.end)+DAY,set={};
-D.rounds.forEach(function(r){if(r.playerId===pid&&played(r.scores)===18&&r.ts>=s0&&r.ts<e)set[weekIdx(r.ts)]=1});
+var evW={};for(var w=0;w<=curWeek();w++){var we=weekEvent(w);if(we&&evW[we.id]==null)evW[we.id]=w}
+/* uka regnes etter hvilken runde som er spilt (etterslep teller for riktig uke), ellers etter dato */
+D.rounds.forEach(function(r){if(r.playerId!==pid||played(r.scores)!==18)return;if(evW[r.eventId]!=null)set[evW[r.eventId]]=1;else if(r.ts>=s0&&r.ts<e)set[weekIdx(r.ts)]=1});
 return Object.keys(set).length}
 
 function kvNames(ids){var ps=(ids||[]).map(player).filter(Boolean);
