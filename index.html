@@ -8,7 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11' fill='%2386C5B5'/%3E%3Ccircle cx='12' cy='12' r='3.4' fill='%2316232A'/%3E%3C/svg%3E">
 <meta name="theme-color" content="#16232A">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,500;125,600;125,700;125,800&family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,500;125,600;125,700;125,800&family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&family=Montserrat:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
 
 :root{--bg:#16232A;--panel:#1C2C34;--panel2:#213540;--line:#2F4651;--text:#EDEAE2;
 --muted:#B3C2C3;--brass:#86C5B5;--moss:#9BE3C9;--rust:#F0B49C;--blue:#5B8FD6;--red:#D2554A;}
@@ -315,6 +315,30 @@ font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.12em;text-t
 @media (min-width:700px){.wk-h{font-size:40px}.wk-hero{padding:34px 30px 28px}}
 @media (prefers-reduced-motion:no-preference){.wk-anim{animation:wkin .6s ease both}.wk-anim.d2{animation-delay:.08s}.wk-anim.d3{animation-delay:.16s}.wk-anim.d4{animation-delay:.24s}
 @keyframes wkin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}}
+
+/* ===== JGL-Tour 4.0 – «Nordic Links»-stil (nesten svart, mint/grønn glød). Fjern blokken for å gå tilbake. ===== */
+:root{--bg:#06090B;--panel:#0C1215;--panel2:#0F1A18;--line:rgba(110,231,183,.14);--text:#EDEAE2;
+--muted:#A7B4B0;--brass:#6FE0B8;--moss:#4ADE80;--glow:rgba(74,222,128,.35)}
+body{font-family:Inter,'Segoe UI',system-ui,sans-serif;background:
+ radial-gradient(70vmax 60vmax at 90% 30%,rgba(30,110,80,.16),transparent 70%),
+ radial-gradient(60vmax 50vmax at 0% 100%,rgba(20,70,50,.14),transparent 70%),var(--bg);background-attachment:fixed}
+body::after{content:"";position:fixed;right:-18vmin;top:8vh;width:80vmin;height:80vmin;pointer-events:none;z-index:0;opacity:.45;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400' fill='none'%3E%3Cg stroke='%236FE0B8'%3E%3Ccircle cx='200' cy='200' r='196' stroke-opacity='.10'/%3E%3Ccircle cx='200' cy='200' r='160' stroke-opacity='.16' stroke-dasharray='1 5'/%3E%3Ccircle cx='200' cy='200' r='140' stroke-opacity='.12'/%3E%3Ccircle cx='200' cy='200' r='112' stroke-opacity='.22'/%3E%3C/g%3E%3Cg stroke='%236FE0B8' stroke-opacity='.55' stroke-width='1.4'%3E%3Cpath d='M200 32v10M200 358v10M32 200h10M358 200h10M81 81l7 7M312 312l7 7M319 81l-7 7M88 312l-7 7'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
+body>*{position:relative;z-index:1}
+.hdr{background:rgba(6,9,11,.88);backdrop-filter:blur(8px);border-bottom-color:var(--line)}
+.hdr::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,rgba(74,222,128,.7),transparent)}
+.wordmark,.sechead h2,.pos,.evname,.holeno,.msname,.kbox .kt,.etitle,.nav-btn,.rules h2,.rules .pts div strong,.wk-h,.wk-stat .n,.wk-flag .n,.wk-sec,.wk-ld .v,.wk-top .pt{
+ font-family:Montserrat,'Segoe UI',sans-serif!important;font-stretch:normal!important}
+.wordmark{font-weight:800}
+.eyebrow,.lab,.note{color:var(--brass)}
+.bar{background:rgba(74,222,128,.07)} .row.lead .bar{background:linear-gradient(90deg,rgba(74,222,128,.22),rgba(110,231,183,.05))}
+.row.lead{box-shadow:inset 3px 0 0 var(--moss)} .row.lead .pos{color:var(--moss);text-shadow:0 0 12px var(--glow)}
+.cta{background:linear-gradient(180deg,#7CF0C4,#4ADE80);color:#06120C;box-shadow:0 0 18px var(--glow)}
+.chip.on,.kopt.on.m{border-color:var(--moss);color:var(--moss);background:rgba(74,222,128,.10)}
+.rules,.qrbox{border-color:rgba(110,231,183,.35);background:linear-gradient(160deg,rgba(74,222,128,.10),rgba(6,9,11,.3))}
+.wk-hero{background:radial-gradient(120% 90% at 100% 0%,rgba(74,222,128,.20),transparent 60%),linear-gradient(160deg,#0D1C18 0%,#06090B 75%)!important;border-color:rgba(110,231,183,.3)!important}
+.wk-stat{border-color:rgba(110,231,183,.28);background:rgba(6,9,11,.6)}
+.sheet-in{border-top-color:var(--moss)}
 </style>
 <script>window.JGL_RO=1</script>
 <style>
