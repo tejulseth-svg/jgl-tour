@@ -352,7 +352,7 @@ input.teamin{pointer-events:none}
 </style>
 <script>
 /* Hjemskjerm-apper på mobil viser ofte en gammel kopi. Sjekk om en nyere versjon er publisert, og last den i så fall. */
-(function(){var B='1797503735';try{fetch('build.txt?x='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();
+(function(){var B='1797503745';try{fetch('build.txt?x='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();
 if(t&&t!==B){var k='jglv'+t;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.replace(location.pathname+'?v='+t)}}).catch(function(){})}catch(e){}})();
 </script>
 </head>
@@ -777,7 +777,7 @@ var ws=c.weeks||[],cur=c.cur!=null?c.cur:0;if(CARDW==null||CARDW>cur)CARDW=cur;
 var sel=ws.find(function(x){return x.w===CARDW})||c.week;
 var wk=sel?cn(sel):'ukens runde';
 var chips=ws.length>1?'<div class="lab" style="margin-top:6px">Hvilken runde skal spilles?</div><div class="chips" style="margin:4px 0 6px">'+ws.slice().reverse().map(function(x){
-return '<button class="chip'+(x.w===CARDW?' on':'')+'" data-act="cardw" data-v="'+x.w+'">Uke '+(x.w+1)+' · '+cn(x)+(x.w===cur?' (denne uka)':' (etterslep)')+'</button>'}).join('')+'</div>':'';
+return '<button class="chip'+(x.w===CARDW?' on':'')+'" data-act="cardw" data-v="'+x.w+'">Uke '+(x.w+1)+' · '+cn(x)+(x.w===cur?' (denne uka)':x.w>cur?' (på forhånd)':' (etterslep)')+'</button>'}).join('')+'</div>':'';
 var arm=c.armed?'<div style="background:rgba(134,197,181,.15);border:1px solid #86C5B5;border-radius:10px;padding:10px 12px;margin:6px 0 10px">'+
 '<div style="font-weight:700;color:#86C5B5">● Registrering aktiv – '+(c.armed.event?esc(c.armed.event)+' · '+esc(String(c.armed.course||'').replace(/\s*\(.*\)\s*$/,'')):wk)+(c.armed.week!=null&&c.armed.week<cur?' (etterslep)':'')+'</div>'+
 '<div class="sub" style="margin:4px 0 8px">Scorekortet lagres automatisk når runden er ferdig. Slår seg av etter lagring.</div>'+
