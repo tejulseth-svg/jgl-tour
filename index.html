@@ -352,7 +352,7 @@ input.teamin{pointer-events:none}
 </style>
 <script>
 /* Hjemskjerm-apper på mobil viser ofte en gammel kopi. Sjekk om en nyere versjon er publisert, og last den i så fall. */
-(function(){var B='1797509367';try{fetch('build.txt?x='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();
+(function(){var B='1797509410';try{fetch('build.txt?x='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();
 if(t&&t!==B){var k='jglv'+t;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.replace(location.pathname+'?v='+t)}}).catch(function(){})}catch(e){}})();
 </script>
 </head>
@@ -548,14 +548,16 @@ function head(l,n){return '<div class="sechead"><h2>'+l+'</h2><span class="note"
 function seasonList(){
 var tot={};
 D.players.forEach(function(p){tot[p.id]={p:p,pts:0,starts:0,wins:0,ctp:0,best:null}});
-D.events.forEach(function(ev){
+/* vinner (seier/CTP) kåres først når uka er over – poengene vises fortløpende */
+var cwN=curWeek(),evWk={};for(var w=0;w<=cwN+1;w++){var we=weekEvent(w);if(we&&evWk[we.id]==null)evWk[we.id]=w}
+D.events.forEach(function(ev){var done=evWk[ev.id]!=null&&evWk[ev.id]<cwN;
 evStandings(ev).filter(function(r){return r.holes===18}).forEach(function(r,i){
 var t=tot[r.p.id];if(!t)return;
-t.pts+=SEASON[i]!=null?SEASON[i]:3;t.starts++;if(i===0)t.wins++;
+t.pts+=SEASON[i]!=null?SEASON[i]:3;t.starts++;if(i===0&&done)t.wins++;
 if(t.best===null||r.toPar<t.best)t.best=r.toPar});
 });
 var wks={};Object.keys(D.ctpWeeks||{}).forEach(function(k){wks[+k]=1});(D.ctpTries||[]).forEach(function(x){wks[x.week]=1});
-Object.keys(wks).forEach(function(k){ctpPlaces(k).forEach(function(pid,i){var t=tot[pid],pp=ctpPlacePts(k,i);if(!t||!pp)return;t.pts+=pp;if(i===0)t.ctp++})});
+Object.keys(wks).forEach(function(k){ctpPlaces(k).forEach(function(pid,i){var t=tot[pid],pp=ctpPlacePts(k,i);if(!t||!pp)return;t.pts+=pp;if(i===0&&+k<cwN)t.ctp++})});
 var list=Object.keys(tot).map(function(k){return tot[k]}).filter(function(t){return t.starts>0||t.ctp>0})
 .sort(function(a,b){return b.pts-a.pts||b.wins-a.wins});
 return list}
