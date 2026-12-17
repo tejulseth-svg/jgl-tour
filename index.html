@@ -352,7 +352,7 @@ input.teamin{pointer-events:none}
 </style>
 <script>
 /* Hjemskjerm-apper på mobil viser ofte en gammel kopi. Sjekk om en nyere versjon er publisert, og last den i så fall. */
-(function(){var B='1797509182';try{fetch('build.txt?x='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();
+(function(){var B='1797509215';try{fetch('build.txt?x='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();
 if(t&&t!==B){var k='jglv'+t;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.replace(location.pathname+'?v='+t)}}).catch(function(){})}catch(e){}})();
 </script>
 </head>
@@ -723,7 +723,7 @@ if(st.active){h+='<div class="card" style="padding:12px 14px;border-color:var(--
 (st.shots.length?'<div class="sub">'+st.shots.map(function(x,i){return (i+1)+': '+x.m+' m'}).join(' &nbsp; ')+'</div>':'<div class="sub">Venter på slaget …</div>')+
 (st.msg?'<div class="sub" style="color:var(--rust)">'+esc(st.msg)+'</div>':'')+
 '<div class="chips" style="margin-top:8px">'+(st.shots.length?'<button class="chip" data-act="ctpsave">Lagre beste nå</button>':'')+'<button class="chip" data-act="ctpcancel">Avbryt økt</button></div></div>'}
-else{var cwk=cwSel==null?curWeek():Math.min(cwSel,curWeek()),cc=ctpOf(cwk),cev=weekEvent(cwk),cnm=function(e,c){return String((e&&e.course)||'').replace(/\s*\(.*\)\s*$/,'')+(c&&c.hole?' hull '+c.hole:'')};
+else{var cwk=cwSel==null?curWeek():Math.min(cwSel,curWeek()+1),cc=ctpOf(cwk),cev=weekEvent(cwk),cnm=function(e,c){return String((e&&e.course)||'').replace(/\s*\(.*\)\s*$/,'')+(c&&c.hole?' hull '+c.hole:'')};
 h+='<button class="cta wide" data-act="ctpstart" data-v="'+cwk+'"'+(ctpPid?'':' disabled')+'>'+(ctpPid&&player(ctpPid)?'Start CTP for '+esc(player(ctpPid).name)+' · '+esc(cnm(cev,cc)):'Velg spiller for å starte CTP-økt')+'</button>';
 if(false){var pw=cwk-1,pev=weekEvent(pw),pc=ctpOf(pw),usedP=(D.ctpTries||[]).filter(function(x){return x.week===pw&&x.pid===ctpPid}).reduce(function(a,x){return a+(x.n||1)},0),
 doneP=D.rounds.some(function(r){return r.eventId===(pev&&pev.id)&&r.playerId===ctpPid&&played(r.scores)>=18&&Date.now()-(r.ts||0)>6*3600e3});
@@ -748,7 +748,7 @@ return '<button class="chip'+(c.eventId===e.id?' on':'')+'" data-act="cwev" data
 (c.hole&&!(D.ctpTries||[]).some(function(x){return x.week===w})?'<label class="lab adm">Vinner (bare for manuell registrering)</label><div class="chips">'+D.players.map(function(p){
 return '<button class="chip'+(c.pid===p.id?' on':'')+'" data-act="cwwin" data-v="'+p.id+'">'+esc(p.name)+'</button>'}).join('')+'</div>'+
 '<div class="addrow adm"><input class="in narrow" id="cw-dist" inputmode="decimal" placeholder="m" value="'+(c.dist||'')+'"><button class="ghost" data-act="cwdist">Lagre avstand (m)</button></div>':'')+
-(c.hole&&w<=curWeek()?'<label class="lab adm" style="margin-top:14px">'+(w<curWeek()?'Etterregistrering '+weekLabel(w)+' – velg spilleren som skal slå':'Automatisk fra GSPro – velg spilleren som skal slå')+'</label><div class="chips adm">'+D.players.map(function(p){
+(c.hole&&w<=curWeek()+1?'<label class="lab adm" style="margin-top:14px">'+(w<curWeek()?'Etterregistrering '+weekLabel(w)+' – velg spilleren som skal slå':w>curWeek()?'På forhånd '+weekLabel(w)+' – velg spilleren som skal slå':'Automatisk fra GSPro – velg spilleren som skal slå')+'</label><div class="chips adm">'+D.players.map(function(p){
 return '<button class="chip'+(ctpPid===p.id?' on':'')+'" data-act="ctpp" data-v="'+p.id+'">'+esc(p.name)+'</button>'}).join('')+'</div>'+
 '<div class="adm" id="ctplive" style="margin:10px 0">'+ctpLiveHtml()+'</div>':'')+
 '<label class="lab" style="margin-top:14px">Resultater '+weekLabel(w).toLowerCase()+'</label>'+ctpTable(w)+
