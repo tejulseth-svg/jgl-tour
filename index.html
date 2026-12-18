@@ -352,7 +352,7 @@ input.teamin{pointer-events:none}
 </style>
 <script>
 /* Hjemskjerm-apper på mobil viser ofte en gammel kopi. Sjekk om en nyere versjon er publisert, og last den i så fall. */
-(function(){var B='1797627943';try{fetch('build.txt?x='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();
+(function(){var B='1797628085';try{fetch('build.txt?x='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();
 if(t&&t!==B){var k='jglv'+t;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.replace(location.pathname+'?v='+t)}}).catch(function(){})}catch(e){}})();
 </script>
 </head>
@@ -417,7 +417,7 @@ var ph=r.hcpAtPlay!=null?r.hcpAtPlay:hcpOf(p);
 var g=gross(r.scores),par=ev.pars.reduce(function(a,b){return a+b},0);
 return {p:p,gross:g,toPar:g-par,net:g-ph,stbl:stbl(r.scores,ev.pars,ph,ev.si),
 holes:played(r.scores),ph:ph,rid:r.id}}).filter(Boolean);
-rows.sort(function(a,b){return ev.format==='stableford'?b.stbl-a.stbl:a.net-b.net});
+rows.sort(function(a,b){return (ev.format==='stableford'?b.stbl-a.stbl:a.net-b.net)||(a.ph-b.ph)});/* likt: lavest handicap foran */
 return rows}
 
 function matchStrokes(hA,hB){var d=Math.abs(hA-hB),to=hA>hB?'a':'b';
@@ -574,7 +574,7 @@ return '<div class="row'+(i===0?' lead':'')+'">'+
 (wk?' · <span class="weeks'+(weeksPlayed(t.p.id)<wk?' miss':'')+'">'+weeksPlayed(t.p.id)+' av '+wk+' uker</span>':'')+
 (t.best!==null?' · beste '+(t.best>0?'+':'')+t.best:'')+'</div></div>'+
 '<div class="pts">'+t.pts+'</div></div>'}).join('')+'</div>'+
-'<p class="foot">Poeng etter plassering: 100 / 70 / 55 / 45 / 38 og nedover. Ukens closest to pin: 1. plass '+ctpPts()+' poeng, fra runde 3 også 2. plass 10 og 3. plass 5 poeng. Kun fullførte 18-hullsrunder teller. Kravet i serien er minst én 18-hullsrunde i uka fra '+fmtDate(D.start)+' til '+fmtDate(D.end)+'.</p>'}
+'<p class="foot">Poeng etter plassering: 100 / 70 / 55 / 45 / 38 og nedover. Likt antall poeng: lavest handicap går foran. Ukens closest to pin: 1. plass '+ctpPts()+' poeng, fra runde 3 også 2. plass 10 og 3. plass 5 poeng. Kun fullførte 18-hullsrunder teller. Kravet i serien er minst én 18-hullsrunde i uka fra '+fmtDate(D.start)+' til '+fmtDate(D.end)+'.</p>'}
 
 /* ---------- Ukens closest to pin og Longest drive ---------- */
 var cwSel=null, ldPid=null;
@@ -631,7 +631,7 @@ function initials(n){var p=String(n||'?').replace(/[^A-Za-zÆØÅæøå \-]/g,''
 function rulesHtml(){var pl=['1.','2.','3.','4.','5.','6.','7.','8.','9.','10.'];
 return '<div class="rules adm"><div class="wk-eb">JGL-Tour · vinterserien</div><h2>Slik får du poeng</h2><div class="rg">'+
 '<div class="rb"><b>1 · Spill runden</b><p>Én 18-hullsrunde på ukens bane, når det passer deg. Spilleform er <b>Stableford</b> med ditt handicap: par gir 2 poeng, birdie 3, bogey 1 – med handicapslag på de vanskeligste hullene.</p></div>'+
-'<div class="rb"><b>2 · Plassering gir sesongpoeng</b><p>Alle på runden rangeres etter Stableford-poeng. Plasseringen gir poeng i sesongtabellen:</p>'+
+'<div class="rb"><b>2 · Plassering gir sesongpoeng</b><p>Alle på runden rangeres etter Stableford-poeng. Ved likt antall poeng går spilleren med lavest handicap foran. Plasseringen gir poeng i sesongtabellen:</p>'+
 '<div class="pts">'+SEASON.slice(0,10).map(function(v,i){return '<div><strong>'+v+'</strong>'+pl[i]+'</div>'}).join('')+'</div>'+
 '<p style="color:var(--muted);font-size:12.5px">Deretter '+SEASON.slice(10).join(' / ')+', og 3 poeng for alle andre som fullfører.</p></div>'+
 '<div class="rb"><b>3 · Bonus</b><p><b>Ukens closest to pin:</b> nærmest hullet på ukens par 3 gir <b>'+ctpPts()+' ekstra poeng</b>. Fra runde 3 får også <b>2. plass 10</b> og <b>3. plass 5 poeng</b>.</p>'+
@@ -647,7 +647,7 @@ return '<div class="wk-sec wk-anim d4">Regler<span>trykk for å åpne</span></di
 box('Slik får du poeng',
 '<h4>Ukens runde</h4><p>Spill én 18-hullsrunde på ukens bane når det passer deg. Spilleform er <b>Stableford med handicap</b>: par = 2 poeng, birdie = 3, bogey = 1.</p>'+
 '<h4>Sesongpoeng etter plassering</h4><div class="pts">'+SEASON.slice(0,10).map(function(v,i){return '<div><strong>'+v+'</strong>'+pl[i]+'</div>'}).join('')+'</div>'+
-'<p style="margin-top:6px;color:var(--muted);font-size:12.5px">Deretter '+SEASON.slice(10,14).join(' / ')+' … og 3 poeng til alle som fullfører.</p>'+
+'<p style="margin-top:6px;color:var(--muted);font-size:12.5px">Deretter '+SEASON.slice(10,14).join(' / ')+' … og 3 poeng til alle som fullfører. Likt antall poeng: lavest handicap går foran.</p>'+
 '<h4>Ukens closest to pin</h4><p>3 forsøk på ukens par 3-hull. Nærmest hullet får <b>'+ctpPts()+' ekstra poeng</b>. Fra runde 3: <b>2. plass 10</b> og <b>3. plass 5 poeng</b>.</p>'+
 '<h4>JGL Longest Drive</h4><p>8 driverslag per økt på rangen. Lengste slag i hele sesongen vinner.</p>')+
 box('Handicap',
