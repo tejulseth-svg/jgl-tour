@@ -352,7 +352,7 @@ input.teamin{pointer-events:none}
 </style>
 <script>
 /* Hjemskjerm-apper på mobil viser ofte en gammel kopi. Sjekk om en nyere versjon er publisert, og last den i så fall. */
-(function(){var B='1797716577';try{fetch('build.txt?x='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();
+(function(){var B='1797716692';try{fetch('build.txt?x='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();
 if(t&&t!==B){var k='jglv'+t;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.replace(location.pathname+'?v='+t)}}).catch(function(){})}catch(e){}})();
 </script>
 </head>
@@ -859,11 +859,11 @@ h+=D.players.map(function(p){
 var live=hcpOf(p);
 var n=D.rounds.filter(function(r){return r.playerId===p.id&&played(r.scores)===18}).length;
 return '<div class="card prow"><div><button class="name" data-act="pname" data-v="'+p.id+'" title="Trykk for å endre navn" style="background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;text-align:left">'+esc(p.name)+' <span style="opacity:.45;font-size:.8em">✎</span></button>'+
-'<div class="sub">'+n+' runder · handicap '+hcpFmt(live)+(p.auto?(live!=p.hcp?' (start '+hcpFmt(p.hcp)+', justert etter Stableford)':' (auto)'):' (fast)')+'</div></div>'+
+'<div class="sub">'+n+' runder · <b style="color:var(--moss);font-size:1.15em">handicap nå '+hcpFmt(live)+'</b> · i GSPro: <b style="color:var(--text)">'+Math.min(36,Math.round(live))+'</b>'+(p.auto?(live!=p.hcp?' · start '+hcpFmt(p.hcp):' (auto)'):' (fast)')+'</div></div>'+
 '<div class="pactions"><button class="toggle'+(p.auto?' on':'')+'" data-act="ptog" data-v="'+p.id+'">'+
 (p.auto?'Auto':'Fast')+'</button>'+
 '<div class="hcpset"><button class="tiny" data-act="phcp" data-v="'+p.id+'" data-d="-1">-</button>'+
-'<button class="hcpval tiny" data-act="phcpset" data-v="'+p.id+'" title="Trykk for å skrive inn">'+hcpFmt(p.hcp)+'</button><button class="tiny" data-act="phcp" data-v="'+p.id+'" data-d="1">+</button></div>'+
+'<button class="hcpval tiny" data-act="phcpset" data-v="'+p.id+'" title="Starthandicap – trykk for å skrive inn">start '+hcpFmt(p.hcp)+'</button><button class="tiny" data-act="phcp" data-v="'+p.id+'" data-d="1">+</button></div>'+
 '<button class="tiny danger" data-act="delp" data-v="'+p.id+'">Fjern</button></div></div>'}).join('');
 return h+'<p class="foot">Auto: runde 1 og 2 spilles med handicapet som er satt her. Fra runde 3 justeres det etter Stableford-poengene fra hver runde: over 36 poeng går handicapet ned 0,2 per poeng, 32–36 poeng er buffersone (ingen endring), under 32 poeng går det opp 0,1 per poeng under 36. Fast: tallet her gjelder hele sesongen.</p>'}
 
