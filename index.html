@@ -352,7 +352,7 @@ input.teamin{pointer-events:none}
 </style>
 <script>
 /* Hjemskjerm-apper på mobil viser ofte en gammel kopi. Sjekk om en nyere versjon er publisert, og last den i så fall. */
-(function(){var B='1798395985';try{fetch('build.txt?x='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();
+(function(){var B='1798396587';try{fetch('build.txt?x='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();
 if(t&&t!==B){var k='jglv'+t;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.replace(location.pathname+'?v='+t)}}).catch(function(){})}catch(e){}})();
 </script>
 </head>
@@ -507,9 +507,12 @@ var DAY=86400000;
 function dayTs(iso){var p=String(iso||'').split('-');return new Date(+p[0],(+p[1]||1)-1,+p[2]||1).getTime()}
 function fmtDate(iso){var p=String(iso||'').split('-');return p.length===3?(p[2]+'.'+p[1]+'.'+p[0].slice(2)):''}
 /* Uke 1 er de sju første dagene fra seriestart, uke 2 de neste sju, osv. */
-function weekIdx(ts){return Math.floor((ts-dayTs(D.start))/(7*DAY))}
+/* ext: forlengede runder, {"3":1} = runde 4 varer en ekstra uke, alt etter flyttes */
+function slotLen(i){return 1+(+((D.ext||{})[i])||0)}
+function slotStart(i){var add=0;for(var k=0;k<i;k++)add+=slotLen(k)-1;return dayTs(D.start)+(i+add)*7*DAY}
+function weekIdx(ts){var cw=Math.floor((ts-dayTs(D.start))/(7*DAY));if(cw<0)return cw;var i=0,c=0;while(i<1000){var L=slotLen(i);if(cw<c+L)return i;c+=L;i++}return i}
 function weeksSoFar(){var s0=dayTs(D.start),e=dayTs(D.end)+DAY,now=Math.min(Date.now(),e);
-return now<s0?0:Math.min(weekIdx(now)+1,Math.ceil((e-s0)/(7*DAY)))}
+return now<s0?0:Math.min(weekIdx(now)+1,totalWeeks())}
 function weeksPlayed(pid){var s0=dayTs(D.start),e=dayTs(D.end)+DAY,set={};
 var evW={};for(var w=0;w<=curWeek();w++){var we=weekEvent(w);if(we&&evW[we.id]==null)evW[we.id]=w}
 /* uka regnes etter hvilken runde som er spilt (etterslep teller for riktig uke), ellers etter dato */
@@ -578,10 +581,10 @@ return '<div class="row'+(i===0?' lead':'')+'">'+
 
 /* ---------- Ukens closest to pin og Longest drive ---------- */
 var cwSel=null, ldPid=null;
-function totalWeeks(){return Math.max(1,Math.ceil((dayTs(D.end)+DAY-dayTs(D.start))/(7*DAY)))}
+function totalWeeks(){var cal=Math.ceil((dayTs(D.end)+DAY-dayTs(D.start))/(7*DAY)),x=D.ext||{},sx=0;Object.keys(x).forEach(function(k){sx+=(+x[k]||0)});return Math.max(1,cal-sx)}
 function curWeek(){return Math.max(0,Math.min(weekIdx(Date.now()),totalWeeks()-1))}
 function dm(ts){var d=new Date(ts);return ('0'+d.getDate()).slice(-2)+'.'+('0'+(d.getMonth()+1)).slice(-2)}
-function weekLabel(i){var a=dayTs(D.start)+i*7*DAY;return 'Uke '+(i+1)+' · '+dm(a)+'–'+dm(a+6*DAY)}
+function weekLabel(i){var a=slotStart(i);return 'Uke '+(i+1)+' · '+dm(a)+'–'+dm(a+slotLen(i)*7*DAY-DAY)}
 function ctpOf(w){var c=(D.ctpWeeks||{})[w]||{};if(!c.hole&&c.eventId){var e=evById(c.eventId);if(e&&e.ctp&&e.ctp.hole)c=Object.assign({},c,{hole:e.ctp.hole})}return c}
 function evById(id){return D.events.find(function(e){return e.id===id})}
 function ldBest(){var b={};(D.longDrives||[]).forEach(function(x){if(!b[x.pid]||x.m>b[x.pid].m)b[x.pid]=x});
@@ -624,7 +627,7 @@ return D.events.slice().sort(function(a,b){return String(a.name).localeCompare(S
 function weekSpan(w,ev){var a=w,b=w,cw=D.ctpWeeks||{};
 while(a>0&&cw[a-1]&&cw[a-1].eventId===ev.id)a--;
 while(b<totalWeeks()-1&&cw[b+1]&&cw[b+1].eventId===ev.id)b++;
-var s=dayTs(D.start)+a*7*DAY,e=dayTs(D.start)+b*7*DAY+6*DAY;return {a:s,b:e}}
+var s=slotStart(a),e=slotStart(b)+slotLen(b)*7*DAY-DAY;return {a:s,b:e}}
 function dmy(ts){var d=new Date(ts);return d.getDate()+'. '+['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'][d.getMonth()]}
 function initials(n){var p=String(n||'?').replace(/[^A-Za-zÆØÅæøå \-]/g,'').split(/[ \-]+/).filter(Boolean);return ((p[0]||'?')[0]+(p.length>1?p[p.length-1][0]:'')).toUpperCase()}
 
