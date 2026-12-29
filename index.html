@@ -352,7 +352,7 @@ input.teamin{pointer-events:none}
 </style>
 <script>
 /* Hjemskjerm-apper på mobil viser ofte en gammel kopi. Sjekk om en nyere versjon er publisert, og last den i så fall. */
-(function(){var B='1798577790';try{fetch('build.txt?x='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();
+(function(){var B='1798578057';try{fetch('build.txt?x='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();
 if(t&&t!==B){var k='jglv'+t;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.replace(location.pathname+'?v='+t)}}).catch(function(){})}catch(e){}})();
 </script>
 </head>
@@ -778,7 +778,7 @@ return h}
 var CARD=null;
 function cardHtml(){var c=CARD;if(!c)return '';
 var cn=function(x){return esc(x.name)+' · '+esc(String(x.course||'').replace(/\s*\(.*\)\s*$/,''))};
-var ws=c.weeks||[],cur=c.cur!=null?c.cur:0;if(CARDW==null||CARDW>cur)CARDW=cur;
+var ws=c.weeks||[],cur=c.cur!=null?c.cur:0;if(CARDW==null||CARDW>cur+1)CARDW=cur;
 var sel=ws.find(function(x){return x.w===CARDW})||c.week;
 var wk=sel?cn(sel):'ukens runde';
 var chips=ws.length>1?'<div class="lab" style="margin-top:6px">Hvilken runde skal spilles?</div><div class="chips" style="margin:4px 0 6px">'+ws.slice().reverse().map(function(x){
